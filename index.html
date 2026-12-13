@@ -337,7 +337,7 @@
     // CONFIGURACIÓN
     // ==========================================================
     // Pega aquí la URL de la implementación de tu NUEVO Apps Script (termina en /exec)
-    const API_URL = "PEGA_AQUI_LA_URL_DE_TU_NUEVA_IMPLEMENTACION";
+    const API_URL = "https://script.google.com/macros/s/AKfycbztf3zhvDt2-0lhVu_7MfiNh1xGNvX_LXIwLbt6JilEOrr65C-VJm6bjLxkqvOIs0TqwA/exec";
 
     const SEDES = ['Miraflores', 'Surco'];
     // Todos los métodos, sin importar la sede
@@ -475,10 +475,16 @@
       })
         .then(res => {
           clearTimeout(timeoutId);
-          if (!res.ok) throw new Error('Error de red');
-          return res.json();
+          if (!res.ok) throw new Error('HTTP ' + res.status);
+          return res.text();
         })
-        .then(json => {
+        .then(txt => {
+          let json;
+          try { json = JSON.parse(txt); }
+          catch (e) {
+            // Google devolvió una página (por ejemplo de inicio de sesión) en lugar de la API
+            return { ok: false, error: 'La URL no respondió como API. Revisa que la implementación tenga acceso "Cualquier persona" y que la URL termine en /exec.', definitivo: false, config: true };
+          }
           if (json.success) return { ok: true, data: json.data };
           const msg = String(json.error || 'Error');
           // "OCUPADO" = otro proceso escribiendo: se reintenta. Lo demás es un rechazo definitivo.
@@ -486,8 +492,11 @@
         })
         .catch(err => {
           clearTimeout(timeoutId);
-          const msg = err && err.name === 'AbortError' ? 'Tiempo de espera agotado' : String((err && err.message) || err);
-          return { ok: false, error: msg, definitivo: false };
+          let msg;
+          if (err && err.name === 'AbortError') msg = 'Tiempo de espera agotado';
+          else if (err && err.name === 'TypeError') msg = 'No se pudo conectar con el Apps Script. Sin internet, o la implementación no tiene acceso "Cualquier persona", o la URL es incorrecta.';
+          else msg = String((err && err.message) || err);
+          return { ok: false, error: msg, definitivo: false, config: true };
         });
     }
 
@@ -737,11 +746,11 @@
     function intentarCargarGastos(intento) {
       if (cargandoGastos) return;
       cargandoGastos = true;
-      llamarAPI('obtenerDatosGastos', null, 15000).then(function (datos) {
+      enviarAPI('obtenerDatosGastos', null, 15000).then(function (r) {
         cargandoGastos = false;
         const loader = document.getElementById('loading-gastos');
-        if (datos) {
-          gastosDataGlobal = datos;
+        if (r.ok && Array.isArray(r.data)) {
+          gastosDataGlobal = r.data;
           gastosCargados = true;
           guardarCacheGastos();
           loader.style.display = 'none';
@@ -749,13 +758,16 @@
           if (vistaActivaId() === 'view-gastos') mostrarGastos();
           return;
         }
-        if (intento < 3) {
+        const motivo = r.ok ? 'La API respondió con un formato inesperado.' : r.error;
+        // Si el servidor respondió con un error concreto (ej. hoja no encontrada, sin permiso), no tiene sentido reintentar
+        if (intento < 3 && !r.definitivo) {
           setTimeout(function () { intentarCargarGastos(intento + 1); }, Math.min(1500 * Math.pow(1.8, intento), 5000));
         } else if (gastosCargados) {
           notaSync('Sin conexión: mostrando lo último guardado');
         } else {
           loader.style.display = 'block';
-          loader.innerHTML = 'No se pudo cargar. <a href="#" onclick="event.preventDefault(); cargarGastosBase();" style="color: var(--accent); font-weight: 600;">Reintentar</a>';
+          loader.innerHTML = 'No se pudo cargar.<br><span style="font-size:12px;color:#FF3B30;display:block;margin:8px 10px;">' + esc(motivo) +
+            '</span><a href="#" onclick="event.preventDefault(); cargarGastosBase();" style="color: var(--accent); font-weight: 600;">Reintentar</a>';
         }
       });
     }
@@ -1131,7 +1143,7 @@
       pintarSelectorSede();
       actualizarBadgePendientes();
       procesarCola(); // si quedó algún gasto sin enviar, se reanuda solo
-      if (API_URL.indexOf('https://script.google.com/macros/s/AKfycbztf3zhvDt2-0lhVu_7MfiNh1xGNvX_LXIwLbt6JilEOrr65C-VJm6bjLxkqvOIs0TqwA/exec') !== -1) {
+      if (API_URL.indexOf('PEGA_AQUI') !== -1) {
         alert('Falta pegar la URL de la API en index.html (constante API_URL).');
       }
     });
