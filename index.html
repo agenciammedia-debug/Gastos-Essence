@@ -326,9 +326,19 @@
         <div class="modal-title">Marcar Pagado</div>
         <div style="width: 60px;"></div>
       </div>
-      <div id="pagar-gasto-info" style="font-size: 14px; font-weight: 600; text-align: center; margin-bottom: 4px;"></div>
-      <div style="font-size: 13px; color: var(--text-sec); text-align: center; margin-bottom: 14px;">¿Con qué cuenta se pagó?</div>
-      <div id="pagar-gasto-lista" style="background: white; border-radius: 12px; overflow: hidden;"></div>
+      <div id="pagar-gasto-info" style="font-size: 14px; font-weight: 600; text-align: center; margin-bottom: 14px;"></div>
+
+      <div class="form-group">
+        <label class="form-label">Monto a pagar (S/.)</label>
+        <input type="number" id="pp-monto" class="modal-input" inputmode="decimal" step="0.01" oninput="actualizarResumenPago()">
+        <div id="pp-resumen" style="font-size: 12px; font-weight: 600; margin: 6px 0 0 5px; min-height: 16px;"></div>
+      </div>
+
+      <div id="pagar-gasto-cuentas">
+        <div style="font-size: 13px; color: var(--text-sec); text-align: center; margin: 12px 0 10px;">¿Con qué cuenta se pagó?</div>
+        <div id="pagar-gasto-lista" style="background: white; border-radius: 12px; overflow: hidden;"></div>
+      </div>
+      <button type="button" id="pagar-gasto-confirmar" class="btn-principal" onclick="confirmarPagoDirecto()">Marcar como pagado</button>
     </div>
   </div>
 
@@ -803,12 +813,16 @@
     });
 
     // Escritura sobre un gasto existente: cuenta como "escritura en curso" para no pisarla con un refresco
+    let ultimoErrorEscritura = '';
+    function motivoError() { return ultimoErrorEscritura ? '\n\nMotivo: ' + ultimoErrorEscritura : ''; }
+
     function escribirGasto(action, args) {
       gastosEscriturasPendientes++;
-      return llamarAPI(action, args, 30000).then(function (res) {
+      return enviarAPI(action, args, 30000).then(function (r) {
         gastosEscriturasPendientes--;
+        ultimoErrorEscritura = r.ok ? '' : String(r.error || '');
         if (gastosEscriturasPendientes === 0) programarRefrescoGastos();
-        return res;
+        return r.ok ? (r.data == null ? {} : r.data) : null;
       });
     }
 
@@ -888,20 +902,22 @@
         let badgeStyle = estaDevuelto ? 'background:#E5E5EA; color:var(--text-sec);' : 'background:rgba(255,45,85,0.1); color:#FF2D55;';
         let badgeText = estaDevuelto ? 'Pagado/Cuadrado' : 'Pendiente';
         if (item.pagadoPor === "Caja") { badgeStyle = 'background:#E5E5EA; color:var(--text-main);'; badgeText = 'Gasto de Caja'; }
-        if (item._enviando) { badgeStyle = 'background:rgba(255,149,0,0.15); color:#FF9500;'; badgeText = '⏳ Enviando...'; }
+        const guardando = !!item._enviando || !item.fila;
+        if (guardando) { badgeStyle = 'background:rgba(255,149,0,0.15); color:#FF9500;'; badgeText = '⏳ Guardando...'; }
 
         const pagador = item.pagadoPor === "Caja"
           ? (sedeGasto === 'General' ? 'Caja' : 'Caja ' + sedeGasto)
           : item.pagadoPor;
 
-        const botones = (index >= 0) ? `
+        const editable = index >= 0 && !!item.fila;
+        const botones = editable ? `
           ${!estaDevuelto && item.pagadoPor !== "Caja" ? `<button type="button" onclick="event.stopPropagation(); pagarGastoBoton(${index})" style="background:none; border:1px solid #E5E5EA; padding:4px 12px; border-radius:6px; font-size:11px; font-weight:600; color:#000; cursor:pointer;">Marcar Pagado</button>` : ''}
           <button type="button" onclick="event.stopPropagation(); confirmarEliminarGasto(${index})" style="background:none; border:none; padding:4px; display:flex; align-items:center; justify-content:center; cursor:pointer;">
             <svg viewBox="0 0 24 24" style="width:18px; height:18px; fill:#FF3B30;"><path d="M19,4H15.5L14.5,3H9.5L8.5,4H5V6H19M6,19A2,2 0 0,0 8,21H16A2,2 0 0,0 18,19V7H6V19Z"/></svg>
           </button>` : '';
 
         htmlGastos.push(`
-          <div class="card" style="padding: 16px; margin-bottom: 10px; ${index >= 0 ? 'cursor: pointer;' : ''}" ${index >= 0 ? `onclick="abrirModalEditarGasto(${index})"` : ''}>
+          <div class="card" style="padding: 16px; margin-bottom: 10px; ${editable ? 'cursor: pointer;' : ''}" ${editable ? `onclick="abrirModalEditarGasto(${index})"` : ''}>
             <div style="display: flex; justify-content: space-between; margin-bottom: 8px; gap: 10px;">
               <div style="font-weight: 600; font-size: 15px;">${esc(item.descripcion)}</div>
               <div style="font-weight: 700; font-size: 16px; white-space: nowrap;">S/. ${montoLimpio.toFixed(2)}</div>
@@ -1013,7 +1029,7 @@
         if (res === null) {
           Object.assign(item, copiaAnterior);
           mostrarGastos();
-          alert("No se pudo guardar el cambio. Revisa tu conexión e inténtalo de nuevo.");
+          alert("No se pudo guardar el cambio. Revisa tu conexión e inténtalo de nuevo." + motivoError());
         } else {
           guardarCacheGastos();
         }
@@ -1021,31 +1037,38 @@
     }
 
     // ==========================================================
-    // MARCAR PAGADO
+    // MARCAR PAGADO (completo o PARCIAL)
     // ==========================================================
-    let gastoPagandoIndex = null;
+    let gastoPagando = null;      // gasto que se está pagando
     let cuentasPagoActual = [];
+    let idPagoActual = null;      // identifica este intento de pago (evita aplicarlo dos veces)
 
-    // Cta. Persona: pregunta con qué cuenta se pagó. Cualquier otro método: se marca pagado directo.
     function pagarGastoBoton(index) {
       const item = gastosDataGlobal[index];
-      if (!item) return;
-      if (esCtaPersona(item.metodo)) abrirModalPagarGasto(index);
-      else marcarDevuelto(index);
+      if (!item || !item.fila) return;
+      abrirModalPagarGasto(index);
     }
 
     function abrirModalPagarGasto(index) {
       const item = gastosDataGlobal[index];
       if (!item) return;
-      gastoPagandoIndex = index;
+      gastoPagando = item;
+      idPagoActual = uuid();
+      const total = limpiarMonto(item.monto);
+      const pideCuenta = esCtaPersona(item.metodo);
       // Todos los bancos, sin "Cta. Persona" (esa es la cuenta que se está reponiendo)
       cuentasPagoActual = METODOS.filter(c => !esCtaPersona(c));
 
       document.getElementById('pagar-gasto-info').innerText =
-        item.descripcion + ' · ' + formatearMoneda(limpiarMonto(item.monto)) + ' · ' + sedeDe(item);
+        item.descripcion + ' · Pendiente ' + formatearMoneda(total) + ' · ' + sedeDe(item);
+      document.getElementById('pp-monto').value = String(Math.round(total * 100) / 100);
       document.getElementById('pagar-gasto-lista').innerHTML = cuentasPagoActual.map((c, i) => `
         <div onclick="confirmarPagoGasto(${i})" style="padding: 16px; font-size: 16px; font-weight: 600; text-align: center; border-bottom: 0.5px solid #E5E5EA; cursor: pointer; color: var(--accent);">${esc(c)}</div>
       `).join('');
+      // Cta. Persona: se elige la cuenta con la que se pagó. Otros métodos: un solo botón de confirmar.
+      document.getElementById('pagar-gasto-cuentas').style.display = pideCuenta ? 'block' : 'none';
+      document.getElementById('pagar-gasto-confirmar').style.display = pideCuenta ? 'none' : 'block';
+      actualizarResumenPago();
 
       const modal = document.getElementById('modal-pagar-gasto');
       modal.style.display = 'flex';
@@ -1059,31 +1082,111 @@
       setTimeout(() => modal.style.display = 'none', 300);
     }
 
-    function confirmarPagoGasto(i) {
-      const item = gastosDataGlobal[gastoPagandoIndex];
-      const cuenta = cuentasPagoActual[i];
-      if (!item || !cuenta) return;
+    function montoPagoIngresado() {
+      const v = parseFloat(document.getElementById('pp-monto').value);
+      return isFinite(v) ? Math.round(v * 100) / 100 : NaN;
+    }
 
+    // Texto de ayuda bajo el monto: dice cuánto quedará pendiente
+    function actualizarResumenPago() {
+      if (!gastoPagando) return;
+      const total = limpiarMonto(gastoPagando.monto);
+      const pago = montoPagoIngresado();
+      const el = document.getElementById('pp-resumen');
+      const btn = document.getElementById('pagar-gasto-confirmar');
+      if (!isFinite(pago) || pago <= 0) {
+        el.style.color = '#FF3B30'; el.innerText = 'Ingresa un monto mayor a 0';
+      } else if (pago > total + 0.004) {
+        el.style.color = '#FF3B30'; el.innerText = 'No puede ser mayor a lo pendiente (' + formatearMoneda(total) + ')';
+      } else if (pago >= total - 0.004) {
+        el.style.color = 'var(--success)'; el.innerText = 'Pago completo: el gasto quedará pagado';
+        btn.innerText = 'Marcar como pagado';
+      } else {
+        const resta = Math.round((total - pago) * 100) / 100;
+        el.style.color = '#FF9500'; el.innerText = 'Pago parcial · quedará pendiente ' + formatearMoneda(resta);
+        btn.innerText = 'Registrar pago parcial';
+      }
+    }
+
+    function confirmarPagoGasto(i) { ejecutarPago(cuentasPagoActual[i]); }
+    function confirmarPagoDirecto() { ejecutarPago(null); }
+
+    function ejecutarPago(cuenta) {
+      const item = gastoPagando;
+      if (!item) return;
+      const total = limpiarMonto(item.monto);
+      const pago = montoPagoIngresado();
+      if (!isFinite(pago) || pago <= 0 || pago > total + 0.004) {
+        actualizarResumenPago();
+        mostrarToast('Revisa el monto a pagar');
+        return;
+      }
+      const id = idPagoActual;
+      cerrarModalPagarGasto();
+      gastoPagando = null;
+      if (pago >= total - 0.004) pagarGastoCompleto(item, cuenta);
+      else pagarGastoParcial(item, cuenta, pago, id);
+    }
+
+    // Pago completo: con cuenta (Cta. Persona -> banco) o directo (conserva el método)
+    function pagarGastoCompleto(item, cuenta) {
+      if (!cuenta) { marcarDevuelto(item); return; }
       const datos = datosParaServidor(item, { metodo: cuenta, devuelto: 'Sí' });
       const copiaAnterior = Object.assign({}, item);
       item.metodo = cuenta;
       item.devuelto = 'Sí';
-      cerrarModalPagarGasto();
       mostrarGastos();
 
       escribirGasto('actualizarGasto', datos).then(function (res) {
         if (res === null) {
           Object.assign(item, copiaAnterior);
           mostrarGastos();
-          alert("No se pudo marcar como pagado. Revisa tu conexión e inténtalo de nuevo.");
+          alert("No se pudo marcar como pagado. Revisa tu conexión e inténtalo de nuevo." + motivoError());
         } else {
           guardarCacheGastos();
         }
       });
     }
 
-    function marcarDevuelto(index) {
-      const item = gastosDataGlobal[index];
+    // Pago parcial: el gasto baja a lo que falta y lo pagado queda como una fila nueva ya pagada
+    function pagarGastoParcial(item, cuenta, pago, id) {
+      const total = limpiarMonto(item.monto);
+      const restante = Math.round((total - pago) * 100) / 100;
+      const metodoPago = cuenta || item.metodo;
+      const montoAnterior = item.monto;
+      const args = {
+        fila: item.fila, descripcionOriginal: item.descripcion, montoOriginal: total,
+        montoPago: pago, metodoPago: metodoPago, idempotencyId: id
+      };
+      const nuevo = {
+        fila: 0, fecha: item.fecha, descripcion: item.descripcion + ' (pago parcial)', monto: pago.toFixed(2),
+        pagadoPor: item.pagadoPor, metodo: metodoPago, devuelto: 'Sí', sede: sedeDe(item)
+      };
+
+      // Se ve al instante; si el servidor falla, se deshace
+      item.monto = restante.toFixed(2);
+      gastosDataGlobal.unshift(nuevo);
+      mostrarGastos();
+
+      escribirGasto('pagarGastoParcial', args).then(function (res) {
+        if (res === null) {
+          item.monto = montoAnterior;
+          const k = gastosDataGlobal.indexOf(nuevo);
+          if (k !== -1) gastosDataGlobal.splice(k, 1);
+          mostrarGastos();
+          alert("No se pudo registrar el pago parcial. No se cambió nada." + motivoError());
+        } else {
+          nuevo.fila = res.fila || 0;
+          if (res.fecha) nuevo.fecha = res.fecha;
+          if (res.filaOriginal) item.fila = res.filaOriginal;
+          guardarCacheGastos();
+          mostrarGastos();
+          mostrarToast('✅ Pago parcial de ' + formatearMoneda(pago) + ' registrado');
+        }
+      });
+    }
+
+    function marcarDevuelto(item) {
       if (!item) return;
       const args = { fila: item.fila, descripcionOriginal: item.descripcion, montoOriginal: limpiarMonto(item.monto), estado: 'Sí' };
       const copiaAnterior = item.devuelto;
@@ -1094,7 +1197,7 @@
         if (res === null) {
           item.devuelto = copiaAnterior;
           mostrarGastos();
-          alert("No se pudo marcar como pagado. Revisa tu conexión e inténtalo de nuevo.");
+          alert("No se pudo marcar como pagado. Revisa tu conexión e inténtalo de nuevo." + motivoError());
         } else {
           guardarCacheGastos();
         }
@@ -1125,7 +1228,7 @@
 
       escribirGasto('eliminarGasto', args).then(function (res) {
         if (res === null) {
-          alert("No se pudo eliminar en el servidor. Se vuelve a cargar la lista.");
+          alert("No se pudo eliminar en el servidor. Se vuelve a cargar la lista." + motivoError());
           gastosDataGlobal.splice(index, 0, item);
           gastosDataGlobal.forEach(g => { if (g !== item && g.fila >= filaExcel) g.fila += 1; });
           mostrarGastos();
