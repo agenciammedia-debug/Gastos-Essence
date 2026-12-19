@@ -65,6 +65,48 @@
       display: flex; align-items: center; justify-content: center; gap: 10px;
     }
     .ver-btn:active { transform: scale(0.98); }
+    .ver-btn-alt { background: #fff; color: #000; box-shadow: 0 4px 14px rgba(0,0,0,0.06); }
+    .btn-secundario {
+      width: 100%; background: #fff; color: #FF9500; border: 1.5px solid #FF9500; border-radius: 14px;
+      padding: 14px; font-size: 16px; font-weight: 700; cursor: pointer; margin-top: 10px;
+    }
+    .btn-secundario:active { opacity: 0.7; }
+    .btn-secundario:disabled { opacity: 0.5; }
+
+    /* ---------- Balance mensual ---------- */
+    .mes-nav { display: flex; align-items: center; justify-content: space-between; background: var(--search-bg); border-radius: 12px; margin-top: 12px; padding: 4px; }
+    .mes-btn { width: 44px; height: 36px; border: none; background: transparent; font-size: 24px; color: var(--accent); cursor: pointer; border-radius: 9px; line-height: 1; }
+    .mes-btn:disabled { color: #C7C7CC; cursor: default; }
+    .mes-label { font-size: 16px; font-weight: 700; }
+    .bal-card { background: #fff; border-radius: 20px; padding: 18px 20px; margin-bottom: 14px; box-shadow: 0 4px 14px rgba(0,0,0,0.05); }
+    .bal-hero { background: #000; color: #fff; }
+    .bal-titulo { font-size: 12px; font-weight: 700; color: var(--text-sec); text-transform: uppercase; letter-spacing: 0.4px; margin-bottom: 10px; }
+    .bal-hero .bal-titulo { color: rgba(255,255,255,0.6); }
+    .bal-fila { display: flex; justify-content: space-between; align-items: center; gap: 10px; padding: 9px 0; border-bottom: 0.5px solid #E5E5EA; font-size: 15px; }
+    .bal-fila:last-child { border-bottom: none; }
+    .bal-fila.total { font-weight: 700; }
+    .bal-input { width: 130px; text-align: right; border: none; background: var(--search-bg); border-radius: 10px; padding: 9px 12px; font-size: 16px; font-family: 'Inter', sans-serif; outline: none; box-sizing: border-box; }
+    .bal-tabla { width: 100%; border-collapse: collapse; font-size: 12.5px; }
+    .bal-tabla th { text-align: right; font-size: 10.5px; color: var(--text-sec); font-weight: 600; padding: 2px 0 6px; text-transform: uppercase; }
+    .bal-tabla td { padding: 9px 0; border-top: 0.5px solid #E5E5EA; text-align: right; }
+    .bal-tabla th:first-child, .bal-tabla td:first-child { text-align: left; font-weight: 600; }
+    .bal-pos { color: #34C759; } .bal-neg { color: #FF3B30; }
+    .bal-nota { font-size: 12px; color: var(--text-sec); margin-top: 8px; line-height: 1.4; }
+    .bal-big { font-size: 30px; font-weight: 700; letter-spacing: -0.5px; }
+    .bal-select { width: 100%; margin-top: 6px; background-color: var(--search-bg); border: none; border-radius: 10px; padding: 9px 12px; font-size: 14px; font-family: 'Inter', sans-serif; color: var(--text-main); outline: none; }
+    .bal-pago { padding: 10px 0; border-bottom: 0.5px solid #E5E5EA; }
+    .bal-pago:last-of-type { border-bottom: none; }
+    .bal-pago-top { display: flex; justify-content: space-between; align-items: center; font-size: 15px; }
+    .bal-item { display: flex; align-items: center; gap: 8px; padding: 10px 0; border-bottom: 0.5px solid #E5E5EA; }
+    .bal-item:last-child { border-bottom: none; }
+    .bal-item-info { flex: 1; min-width: 0; }
+    .bal-item-info b { display: block; font-size: 15px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .bal-item-info small { font-size: 12px; color: var(--text-sec); }
+    .bal-mini { border: none; border-radius: 9px; padding: 7px 11px; font-size: 13px; font-weight: 700; cursor: pointer; }
+    .bal-mini.pagar { background: #FF3B30; color: #fff; }
+    .bal-mini.borrar { background: var(--search-bg); color: var(--text-sec); padding: 7px 10px; }
+    .bal-chip { display: inline-block; background: var(--search-bg); border-radius: 999px; padding: 4px 10px; font-size: 12px; font-weight: 600; margin: 0 6px 6px 0; }
+    .bal-link { color: var(--accent); font-weight: 600; font-size: 13px; background: none; border: none; padding: 6px 0 0; cursor: pointer; }
     .notif-pill {
       position: absolute; right: 20px; top: calc(env(safe-area-inset-top) + 22px);
       background: #fff; color: var(--accent); border: none; border-radius: 999px;
@@ -178,6 +220,10 @@
         <svg viewBox="0 0 24 24" width="22" height="22" fill="currentColor"><path d="M3,13H7V21H3V13M17,5H21V21H17V5M10,9H14V21H10V9Z"/></svg>
         Ver Gastos
       </button>
+      <button type="button" class="ver-btn ver-btn-alt" onclick="irABalance()">
+        <svg viewBox="0 0 24 24" width="22" height="22" fill="currentColor"><path d="M21 18v1c0 1.1-.9 2-2 2H5a2 2 0 0 1-2-2V5c0-1.1.9-2 2-2h14c1.1 0 2 .9 2 2v1h-9a2 2 0 0 0-2 2v8c0 1.1.9 2 2 2h9zm-9-2h10V8H12v8zm4-2.5a1.5 1.5 0 1 1 0-3 1.5 1.5 0 0 1 0 3z"/></svg>
+        Balance Mensual
+      </button>
     </div>
   </div>
 
@@ -239,6 +285,26 @@
     </div>
   </div>
 
+  <!-- ======================= BALANCE MENSUAL ======================= -->
+  <div id="view-balance" class="view-container">
+    <div class="header">
+      <div style="display: flex; justify-content: space-between; align-items: center;">
+        <h1>Balance</h1>
+        <button type="button" class="back-btn" onclick="irAInicio()">‹ Inicio</button>
+      </div>
+      <div class="mes-nav">
+        <button type="button" id="bal-prev" class="mes-btn" onclick="balCambiarMes(-1)" aria-label="Mes anterior">‹</button>
+        <div id="bal-mes-label" class="mes-label"></div>
+        <button type="button" id="bal-next" class="mes-btn" onclick="balCambiarMes(1)" aria-label="Mes siguiente">›</button>
+      </div>
+    </div>
+    <div class="pad">
+      <div id="bal-estado-guardado" class="sync-note"></div>
+      <div id="bal-loader" class="loader">Cargando balance...</div>
+      <div id="bal-contenido" style="display: none;"></div>
+    </div>
+  </div>
+
   <!-- ======================= MODAL: REGISTRAR ======================= -->
   <div id="modal-gasto" class="modal-overlay" onclick="cerrarModalGasto(event)">
     <div class="modal-content" onclick="event.stopPropagation()">
@@ -276,6 +342,7 @@
       </div>
 
       <button type="button" class="btn-principal" onclick="guardarNuevoGasto()">Guardar Gasto</button>
+      <button type="button" id="btn-gasto-pendiente" class="btn-secundario" onclick="guardarGastoPendiente()">🕒 Gasto pendiente (por pagar)</button>
     </div>
   </div>
 
@@ -348,6 +415,31 @@
         <div id="pagar-gasto-lista" style="background: white; border-radius: 12px; overflow: hidden;"></div>
       </div>
       <button type="button" id="pagar-gasto-confirmar" class="btn-principal" onclick="confirmarPagoDirecto()">Marcar como pagado</button>
+    </div>
+  </div>
+
+  <!-- ======================= MODAL: PAGAR CUENTA POR PAGAR ======================= -->
+  <div id="modal-pagar-pp" class="modal-overlay" onclick="cerrarModalPagarPP(event)">
+    <div class="modal-content" onclick="event.stopPropagation()">
+      <div class="modal-header-nav">
+        <button type="button" class="modal-btn" onclick="cerrarModalPagarPP()" style="font-weight: 400; color: #000;">Cancelar</button>
+        <div class="modal-title">Pagar cuenta</div>
+        <div style="width: 60px;"></div>
+      </div>
+      <div id="ppg-info" style="font-size: 14px; font-weight: 600; text-align: center; margin-bottom: 14px;"></div>
+      <div class="form-group"><label class="form-label">Monto a pagar (S/.)</label><input type="number" id="ppg-monto" class="modal-input" inputmode="decimal" step="0.01"></div>
+      <div class="form-group" style="display: flex; gap: 10px;">
+        <div style="flex: 1;">
+          <label class="form-label">Pagado Por</label>
+          <select id="ppg-pagador" class="modal-input select-ios"></select>
+        </div>
+        <div style="flex: 1;">
+          <label class="form-label">Método</label>
+          <select id="ppg-metodo" class="modal-input select-ios" onchange="ajustarPagador('ppg-pagador', 'ppg-metodo')"></select>
+        </div>
+      </div>
+      <div style="font-size: 12px; color: var(--text-sec); text-align: center; margin: 4px 0 0;">Se registrará como gasto de hoy y la cuenta quedará pagada.</div>
+      <button type="button" id="ppg-btn" class="btn-principal" onclick="confirmarPagarPP()">Pagar y registrar gasto</button>
     </div>
   </div>
 
@@ -712,7 +804,10 @@
       window.scrollTo(0, 0);
     }
 
-    function irAInicio() { mostrarVista('view-inicio'); }
+    function irAInicio() {
+      if (vistaActivaId() === 'view-balance') balFlush(); // guarda lo escrito en el balance
+      mostrarVista('view-inicio');
+    }
 
     function irAVerGastos() {
       mostrarVista('view-gastos');
@@ -782,6 +877,8 @@
       document.getElementById('gasto-sede').value = sede || 'Miraflores';
       idGastoNuevo = uuid(); // el mismo id para todos los toques de "Guardar" de este gasto
       guardandoGasto = false;
+      idPendienteNuevo = null; guardandoPendiente = false;
+      const bp = document.getElementById('btn-gasto-pendiente'); bp.disabled = false; bp.textContent = '🕒 Gasto pendiente (por pagar)';
       const modal = document.getElementById('modal-gasto');
       modal.style.display = 'flex';
       document.getElementById('gasto-desc').focus();
@@ -796,7 +893,7 @@
     }
 
     function guardarNuevoGasto() {
-      if (guardandoGasto) return;
+      if (guardandoGasto || guardandoPendiente) return;
       const desc = document.getElementById('gasto-desc').value.trim();
       const monto = parseFloat(document.getElementById('gasto-monto').value);
       if (!desc || !isFinite(monto) || monto <= 0) { alert("Completa la descripción y un monto válido."); return; }
@@ -818,7 +915,6 @@
       guardarCola(cola);
 
       cerrarModalGasto();
-      mostrarToast('✅ Gasto guardado · ' + formatearMoneda(item.monto) + ' · ' + item.sede);
       if (almacenamientoRoto) {
         setTimeout(() => mostrarToast('⚠️ Se está enviando: no cierres la app hasta que termine'), 2800);
       }
@@ -957,7 +1053,7 @@
     }
 
     function modalAbierto() {
-      return ['modal-editar-gasto', 'modal-pagar-gasto', 'modal-gasto', 'modal-metodo-gasto'].some(id => document.getElementById(id).classList.contains('active'));
+      return ['modal-editar-gasto', 'modal-pagar-gasto', 'modal-gasto', 'modal-metodo-gasto', 'modal-pagar-pp'].some(id => document.getElementById(id).classList.contains('active'));
     }
 
     function refrescarGastos() {
@@ -1468,6 +1564,385 @@
         }
       });
     }
+
+    // ==========================================================
+    // GASTO PENDIENTE (cuenta por pagar) + BALANCE MENSUAL
+    // ==========================================================
+    const CUENTAS_BAL = ['Interbank', 'BBVA', 'Scotiabank', 'BanBif', 'BCP', 'Efectivo'];
+    const PAGOS_BAL = [
+      { k: 'carlos', etiqueta: 'Utilidad de Carlos' },
+      { k: 'mari', etiqueta: 'Utilidad de Mari' },
+      { k: 'reembCarlos', etiqueta: 'Reembolso a Carlos' },
+      { k: 'reembMari', etiqueta: 'Reembolso a Mari' },
+      { k: 'porPagar', etiqueta: 'Cuentas por pagar' }
+    ];
+    const MESES_ES = ['Enero', 'Febrero', 'Marzo', 'Abril', 'Mayo', 'Junio', 'Julio', 'Agosto', 'Septiembre', 'Octubre', 'Noviembre', 'Diciembre'];
+    const SEDES_PP = ['Miraflores', 'Surco', 'General'];
+
+    let guardandoPendiente = false;
+    let idPendienteNuevo = null;
+
+    // Botón "Gasto pendiente" del formulario: registra una cuenta por pagar (no es un gasto todavía)
+    function guardarGastoPendiente() {
+      if (guardandoPendiente || guardandoGasto) return;
+      const desc = document.getElementById('gasto-desc').value.trim();
+      const monto = parseFloat(document.getElementById('gasto-monto').value);
+      if (!desc || !isFinite(monto) || monto <= 0) { alert("Completa la descripción y un monto válido."); return; }
+      guardandoPendiente = true;
+      const btn = document.getElementById('btn-gasto-pendiente');
+      const textoOriginal = '🕒 Gasto pendiente (por pagar)';
+      btn.disabled = true; btn.textContent = 'Guardando...';
+      enviarAPI('registrarPorPagar', {
+        idempotencyId: idPendienteNuevo || (idPendienteNuevo = uuid()),
+        descripcion: desc,
+        monto: Math.round(monto * 100) / 100,
+        sede: document.getElementById('gasto-sede').value,
+        registradoPor: personaActual()
+      }, 30000).then(function (r) {
+        if (r.ok) {
+          btn.textContent = '✓ Registrado'; // queda bloqueado hasta cerrar: un toque extra no puede duplicar
+          setTimeout(function () { cerrarModalGasto(); }, 600);
+          return;
+        }
+        guardandoPendiente = false;
+        btn.disabled = false;
+        btn.textContent = textoOriginal;
+        alert('No se pudo registrar el gasto pendiente.\n\nMotivo: ' + r.error + (r.definitivo ? '' : '\n\nRevisa tu conexión y vuelve a tocar el botón.'));
+      });
+    }
+
+    function mesActualISO() {
+      const h = new Date();
+      return h.getFullYear() + '-' + String(h.getMonth() + 1).padStart(2, '0');
+    }
+    function sumarMesISO(iso, d) {
+      const p = iso.split('-');
+      const f = new Date(Number(p[0]), Number(p[1]) - 1 + d, 1);
+      return f.getFullYear() + '-' + String(f.getMonth() + 1).padStart(2, '0');
+    }
+    function etiquetaMes(iso) { const p = iso.split('-'); return MESES_ES[Number(p[1]) - 1] + ' ' + p[0]; }
+    function r2(n) { return Math.round((Number(n) || 0) * 100) / 100; }
+    function numDe(v) { const n = parseFloat(v); return isFinite(n) ? n : 0; }
+    function fn(n) { n = r2(n); return (n < 0 ? '-' : '') + Math.abs(n).toLocaleString('es-PE', { minimumFractionDigits: 2, maximumFractionDigits: 2 }); }
+    function fm(n) { n = r2(n); return (n < 0 ? '-' : '') + 'S/. ' + Math.abs(n).toLocaleString('es-PE', { minimumFractionDigits: 2, maximumFractionDigits: 2 }); }
+
+    // Todo el cálculo del balance en un solo lugar (sin tocar la pantalla)
+    function calcularBalance(d, e) {
+      const f = d.facturacion, g = d.gastos;
+      const utilBruta = r2(f.total - g.total);
+      const ret = Math.max(0, numDe(e.retencion));
+      const repartible = Math.max(0, r2(utilBruta - ret));
+      const parte = r2(repartible / 2);
+      const reemb = { Carlos: r2(g.reembolsos.Carlos), Mari: r2(g.reembolsos.Mari) };
+      const pagos = { carlos: parte, mari: parte, reembCarlos: reemb.Carlos, reembMari: reemb.Mari, porPagar: r2(d.porPagar.total) };
+      const hay = {}, sale = {};
+      let totalSaldos = 0, compromisos = 0, sinAsignar = 0;
+      CUENTAS_BAL.forEach(function (c) { hay[c] = Math.max(0, numDe(e.saldos[c])); sale[c] = 0; totalSaldos += hay[c]; });
+      PAGOS_BAL.forEach(function (p) {
+        const m = pagos[p.k], o = e.origenes[p.k];
+        compromisos += m;
+        if (o && sale[o] !== undefined) sale[o] += m; else sinAsignar += m;
+      });
+      return {
+        facturado: f.total, gastado: g.total, utilBruta: utilBruta, ret: ret, repartible: repartible, parte: parte,
+        reemb: reemb, pagos: pagos, totalCarlos: r2(parte + reemb.Carlos), totalMari: r2(parte + reemb.Mari),
+        hay: hay, sale: sale, totalSaldos: r2(totalSaldos), compromisos: r2(compromisos), sinAsignar: r2(sinAsignar),
+        quedaTotal: r2(totalSaldos - compromisos)
+      };
+    }
+
+    let balMes = mesActualISO();   // mes que se está viendo
+    let balMesEstado = null;       // mes al que pertenece lo escrito en pantalla
+    let balDatos = null;
+    let balEstado = { saldos: {}, retencion: '', origenes: {} };
+    let balSeq = 0, balTimer = null, balSucio = false, balEnviando = false, balCola = [];
+
+    function setEstadoBal(t) { const el = document.getElementById('bal-estado-guardado'); if (el) el.textContent = t || ''; }
+
+    function irABalance() {
+      mostrarVista('view-balance');
+      balMes = mesActualISO();
+      cargarBalance(false);
+    }
+
+    function balCambiarMes(delta) {
+      const nuevo = sumarMesISO(balMes, delta);
+      if (nuevo > mesActualISO()) return;
+      balFlush(); // lo escrito del mes que se deja se guarda antes de cambiar
+      balMes = nuevo;
+      cargarBalance(false);
+    }
+
+    function balEstadoDesdeGuardado(gd) {
+      const s = {}, o = {};
+      CUENTAS_BAL.forEach(function (c) { const v = gd && gd.saldos ? gd.saldos[c] : ''; s[c] = (v === '' || v == null) ? '' : String(v); });
+      PAGOS_BAL.forEach(function (p) { o[p.k] = (gd && gd.origenes && gd.origenes[p.k]) || ''; });
+      balEstado = { saldos: s, retencion: (gd && gd.retencion !== '' && gd.retencion != null) ? String(gd.retencion) : '', origenes: o };
+    }
+
+    function cargarBalance(conservarEstado) {
+      const seq = ++balSeq;
+      const loader = document.getElementById('bal-loader'), cont = document.getElementById('bal-contenido');
+      document.getElementById('bal-mes-label').textContent = etiquetaMes(balMes);
+      document.getElementById('bal-next').disabled = balMes >= mesActualISO();
+      if (!conservarEstado) {
+        cont.style.display = 'none'; loader.style.display = 'block'; loader.textContent = 'Cargando balance...'; setEstadoBal('');
+      }
+      enviarAPI('obtenerBalanceMensual', { mes: balMes }, 30000).then(function (r) {
+        if (seq !== balSeq) return; // llegó tarde: ya se pidió otro mes
+        if (r.ok && r.data && r.data.facturacion && r.data.gastos && r.data.porPagar) {
+          balDatos = r.data;
+          if (!conservarEstado) { balEstadoDesdeGuardado(r.data.guardado); balMesEstado = r.data.mes; balSucio = false; }
+          loader.style.display = 'none'; cont.style.display = 'block';
+          pintarBalance(); balActualizar();
+          if (!conservarEstado && r.data.guardado && r.data.guardado.actualizado) setEstadoBal('Guardado: ' + r.data.guardado.actualizado);
+        } else if (!conservarEstado || !balDatos) {
+          cont.style.display = 'none'; loader.style.display = 'block';
+          loader.innerHTML = 'No se pudo cargar.<br><span style="font-size:12px;color:#FF3B30;display:block;margin:8px 10px;">' + esc(r.ok ? 'Respuesta inesperada del servidor.' : r.error) +
+            '</span><a href="#" onclick="event.preventDefault(); cargarBalance(false);" style="color: var(--accent); font-weight: 600;">Reintentar</a>';
+        }
+      });
+    }
+
+    // Lee lo escrito en pantalla
+    function balLeerDOM() {
+      if (!document.getElementById('bal-ret')) return;
+      const s = {}, o = {};
+      CUENTAS_BAL.forEach(function (c, i) { s[c] = document.getElementById('bal-saldo-' + i).value; });
+      PAGOS_BAL.forEach(function (p) { o[p.k] = document.getElementById('bal-origen-' + p.k).value; });
+      balEstado = { saldos: s, retencion: document.getElementById('bal-ret').value, origenes: o };
+    }
+
+    function balCambio() {
+      balLeerDOM();
+      balSucio = true;
+      balActualizar();
+      clearTimeout(balTimer);
+      balTimer = setTimeout(balFlush, 900); // se guarda solo, sin botón
+    }
+
+    function balUsarPorPagar() {
+      document.getElementById('bal-ret').value = r2(balDatos.porPagar.total);
+      balCambio(); balFlush();
+    }
+
+    // Guarda lo pendiente (foto de lo escrito, para que un cambio de mes no lo mezcle)
+    function balFlush() {
+      clearTimeout(balTimer); balTimer = null;
+      if (!balSucio || !balMesEstado) return;
+      balSucio = false;
+      const s = {};
+      CUENTAS_BAL.forEach(function (c) { const v = balEstado.saldos[c]; s[c] = (v === '' || v == null) ? '' : numDe(v); });
+      const snap = {
+        mes: balMesEstado, saldos: s,
+        retencion: (balEstado.retencion === '' || balEstado.retencion == null) ? '' : numDe(balEstado.retencion),
+        origenes: Object.assign({}, balEstado.origenes)
+      };
+      const enVuelo = balEnviando ? balCola[0] : null;
+      balCola = balCola.filter(function (x) { return x === enVuelo || x.mes !== snap.mes; });
+      balCola.push(snap);
+      balDrenar();
+    }
+
+    function balDrenar() {
+      if (balEnviando || !balCola.length) return;
+      balEnviando = true;
+      setEstadoBal('Guardando...');
+      const snap = balCola[0];
+      enviarAPI('guardarBalanceMensual', snap, 30000).then(function (r) {
+        balEnviando = false;
+        if (r.ok) {
+          balCola = balCola.filter(function (x) { return x !== snap; });
+          if (!balCola.length && !balSucio) setEstadoBal('✓ Guardado');
+          balDrenar();
+        } else if (r.definitivo) {
+          balCola = balCola.filter(function (x) { return x !== snap; });
+          setEstadoBal('⚠️ No se guardó: ' + r.error);
+          balDrenar();
+        } else {
+          setEstadoBal('⚠️ Sin conexión: reintentando...');
+          setTimeout(balDrenar, 5000);
+        }
+      });
+    }
+
+    function pintarBalance() {
+      const d = balDatos, f = d.facturacion, g = d.gastos, pp = d.porPagar;
+      const c = calcularBalance(d, balEstado);
+      const res = function (n) { return n < 0 ? 'bal-neg' : 'bal-pos'; };
+      let h = '';
+
+      // 1) Dinero en cada cuenta
+      h += '<div class="bal-card"><div class="bal-titulo">Dinero en cuentas</div>';
+      CUENTAS_BAL.forEach(function (cu, i) {
+        const v = balEstado.saldos[cu];
+        h += '<div class="bal-fila"><span>' + (cu === 'Efectivo' ? '💵 Efectivo' : '🏦 ' + cu) + '</span>' +
+          '<input type="number" id="bal-saldo-' + i + '" class="bal-input" inputmode="decimal" min="0" step="0.01" placeholder="0.00" value="' + esc(v == null ? '' : v) + '" oninput="balCambio()" onchange="balFlush()"></div>';
+      });
+      h += '<div class="bal-fila total"><span>Total</span><span id="bal-total-saldos"></span></div>';
+      h += '<div class="bal-nota">Escribe lo que hay en cada cuenta. Se guarda solo.</div></div>';
+
+      // 2) Facturado y gastado por sede
+      const filaSede = function (n, fac, gas) {
+        return '<tr><td>' + n + '</td><td>' + fn(fac) + '</td><td>' + fn(gas) + '</td><td class="' + res(fac - gas) + '">' + fn(fac - gas) + '</td></tr>';
+      };
+      h += '<div class="bal-card"><div class="bal-titulo">Facturado y gastado por sede (S/.)</div><table class="bal-tabla">' +
+        '<tr><th></th><th>Facturado</th><th>Gastado</th><th>Resultado</th></tr>' +
+        filaSede('Miraflores', f.Miraflores, g.Miraflores) + filaSede('Surco', f.Surco, g.Surco) +
+        '<tr><td>General</td><td>—</td><td>' + fn(g.General) + '</td><td class="' + (g.General > 0 ? 'bal-neg' : '') + '">' + fn(-g.General) + '</td></tr>' +
+        '<tr style="font-weight:700"><td>Total</td><td>' + fn(f.total) + '</td><td>' + fn(g.total) + '</td><td class="' + res(f.total - g.total) + '">' + fn(f.total - g.total) + '</td></tr></table>' +
+        '<div class="bal-nota">' + f.atenciones + ' atenciones · Cobrado: Efectivo ' + fm(f.porMetodo['Efectivo']) + ' · Plin/Yape ' + fm(f.porMetodo['Plin / Yape']) + ' · Tarjeta ' + fm(f.porMetodo['Tarjeta']) +
+        (f.porMetodo['Otros'] ? ' · Otros ' + fm(f.porMetodo['Otros']) : '') + '</div></div>';
+
+      // 3) Cuentas por pagar
+      h += '<div class="bal-card"><div class="bal-titulo">Cuentas por pagar</div>';
+      if (!pp.items.length) {
+        h += '<div style="font-size:15px;color:var(--text-sec)">No hay cuentas por pagar.</div>';
+      } else {
+        h += '<div style="margin-bottom:6px">' + SEDES_PP.filter(function (s) { return pp.porSede[s]; }).map(function (s) { return '<span class="bal-chip">' + s + ' ' + fm(pp.porSede[s]) + '</span>'; }).join('') + '</div>';
+        pp.items.forEach(function (it, i) {
+          h += '<div class="bal-item"><div class="bal-item-info"><b>' + esc(it.descripcion) + '</b><small>' + esc(it.sede) + ' · ' + esc(String(it.fecha).split(' ')[0]) + (it.pagado ? ' · ya pagada después' : '') + '</small></div>' +
+            '<b style="font-size:15px">' + fm(it.monto) + '</b>' +
+            (it.pagado ? '' : '<button type="button" class="bal-mini pagar" onclick="abrirModalPagarPP(' + i + ')">Pagar</button><button type="button" class="bal-mini borrar" onclick="eliminarPP(' + i + ')" aria-label="Eliminar">✕</button>') + '</div>';
+        });
+        h += '<div class="bal-fila total"><span>Total por pagar</span><span>' + fm(pp.total) + '</span></div>';
+      }
+      h += '<div class="bal-nota">Se agregan con el botón «Gasto pendiente» al registrar un gasto.</div></div>';
+
+      // 4) Utilidad bruta
+      h += '<div class="bal-card bal-hero"><div class="bal-titulo">Utilidad bruta</div><div class="bal-big"' + (c.utilBruta < 0 ? ' style="color:#FF6B63"' : '') + '>' + fm(c.utilBruta) + '</div>' +
+        '<div style="font-size:13px;opacity:0.7;margin-top:6px">Facturado ' + fm(c.facturado) + ' − Gastado ' + fm(c.gastado) + '</div></div>';
+
+      // 5) Retención
+      h += '<div class="bal-card"><div class="bal-titulo">Retención</div>' +
+        '<div class="bal-fila"><span>¿Cuánto se retiene?</span><input type="number" id="bal-ret" class="bal-input" inputmode="decimal" min="0" step="0.01" placeholder="0.00" value="' + esc(balEstado.retencion) + '" oninput="balCambio()" onchange="balFlush()"></div>' +
+        (pp.total > 0 ? '<button type="button" class="bal-link" onclick="balUsarPorPagar()">Usar el total por pagar (' + fm(pp.total) + ')</button>' : '') +
+        '<div class="bal-fila total" style="margin-top:6px"><span>Utilidad a repartir</span><span id="bal-repartible"></span></div><div id="bal-aviso-rep" class="bal-nota" style="color:#FF3B30"></div></div>';
+
+      // 6) Reparto 50% / 50%
+      const bloque = function (nombre, k) {
+        return '<div class="bal-pago"><div class="bal-pago-top"><b>' + nombre + '</b><b id="bal-tot-' + k + '"></b></div>' +
+          '<div class="bal-fila" style="border:none;padding:4px 0 0;font-size:13px;color:var(--text-sec)"><span>50% de la utilidad</span><span id="bal-parte-' + k + '"></span></div>' +
+          '<div class="bal-fila" style="border:none;padding:2px 0 0;font-size:13px;color:var(--text-sec)"><span>+ Reembolso de gastos de su cuenta</span><span id="bal-reemb-' + k + '"></span></div></div>';
+      };
+      h += '<div class="bal-card"><div class="bal-titulo">Reparto 50% / 50%</div>' + bloque('Carlos', 'carlos') + bloque('Mari', 'mari') +
+        '<div class="bal-fila total"><span>Total a pagar a los dos</span><span id="bal-total-reparto"></span></div></div>';
+
+      // 7) De qué cuenta sale cada pago
+      h += '<div class="bal-card"><div class="bal-titulo">¿De qué cuenta se paga?</div>';
+      PAGOS_BAL.forEach(function (p) {
+        h += '<div class="bal-pago"><div class="bal-pago-top"><span>' + p.etiqueta + '</span><b id="bal-pago-' + p.k + '"></b></div>' +
+          '<select id="bal-origen-' + p.k + '" class="bal-select select-ios" onchange="balCambio(); balFlush()"><option value="">Pagar desde...</option>' +
+          CUENTAS_BAL.map(function (cu) { return '<option value="' + cu + '"' + (balEstado.origenes[p.k] === cu ? ' selected' : '') + '>' + cu + '</option>'; }).join('') + '</select></div>';
+      });
+      h += '<div id="bal-porcuenta" style="margin-top:12px"></div><div id="bal-aviso-origen" class="bal-nota"></div>' +
+        '<div class="bal-fila total" style="margin-top:6px"><span>Queda en cuentas al pagar todo</span><span id="bal-queda-total"></span></div></div>';
+
+      // 8) De dónde se pagaron los gastos del mes
+      const cuentas = Object.keys(g.porMetodo).sort(function (a, b) { return g.porMetodo[b] - g.porMetodo[a]; });
+      h += '<div class="bal-card"><div class="bal-titulo">Gastos del mes por cuenta</div>';
+      if (!cuentas.length) h += '<div style="font-size:15px;color:var(--text-sec)">No hay gastos este mes.</div>';
+      cuentas.forEach(function (k) {
+        h += '<div class="bal-fila"><span>' + (k === 'Sin método' ? '<span class="bal-neg">⚠️ Sin método (falta elegir)</span>' : esc(k)) + '</span><b>' + fm(g.porMetodo[k]) + '</b></div>';
+      });
+      if (cuentas.length) h += '<div class="bal-fila total"><span>Total</span><span>' + fm(g.total) + '</span></div>';
+      h += '</div>';
+
+      document.getElementById('bal-contenido').innerHTML = h;
+    }
+
+    // Recalcula solo los números (no vuelve a dibujar, para no perder el cursor al escribir)
+    function balActualizar() {
+      if (!balDatos || !document.getElementById('bal-ret')) return;
+      const c = calcularBalance(balDatos, balEstado);
+      const set = function (id, txt, cls) { const el = document.getElementById(id); if (el) { el.textContent = txt; if (cls !== undefined) el.className = cls; } };
+      set('bal-total-saldos', fm(c.totalSaldos));
+      set('bal-repartible', fm(c.repartible));
+      set('bal-aviso-rep', (c.utilBruta - c.ret < 0)
+        ? (c.utilBruta <= 0 ? 'No hubo utilidad este mes: no hay nada para repartir.' : 'La retención es mayor que la utilidad: no queda nada para repartir.') : '');
+      [['carlos', 'Carlos', c.totalCarlos], ['mari', 'Mari', c.totalMari]].forEach(function (x) {
+        set('bal-parte-' + x[0], fm(c.parte)); set('bal-reemb-' + x[0], fm(c.reemb[x[1]])); set('bal-tot-' + x[0], fm(x[2]));
+      });
+      set('bal-total-reparto', fm(c.totalCarlos + c.totalMari));
+      PAGOS_BAL.forEach(function (p) { set('bal-pago-' + p.k, fm(c.pagos[p.k])); });
+
+      let t = '<table class="bal-tabla"><tr><th>Cuenta</th><th>Hay</th><th>Sale</th><th>Queda</th></tr>';
+      let hayNegativo = false;
+      CUENTAS_BAL.forEach(function (cu) {
+        const q = r2(c.hay[cu] - c.sale[cu]);
+        if (q < 0) hayNegativo = true;
+        t += '<tr><td>' + cu + '</td><td>' + fn(c.hay[cu]) + '</td><td>' + (c.sale[cu] ? fn(c.sale[cu]) : '—') + '</td><td class="' + (q < 0 ? 'bal-neg' : '') + '"><b>' + fn(q) + '</b></td></tr>';
+      });
+      document.getElementById('bal-porcuenta').innerHTML = t + '</table>';
+
+      const av = document.getElementById('bal-aviso-origen');
+      if (c.sinAsignar > 0.004) { av.textContent = '⚠️ Falta elegir de qué cuenta sale ' + fm(c.sinAsignar) + '.'; av.style.color = '#FF9500'; }
+      else if (hayNegativo) { av.textContent = '⚠️ Una cuenta no alcanza para lo que se le asignó.'; av.style.color = '#FF3B30'; }
+      else { av.textContent = c.compromisos > 0 ? '✓ Todo tiene cuenta asignada.' : ''; av.style.color = '#34C759'; }
+      set('bal-queda-total', fm(c.quedaTotal), c.quedaTotal < 0 ? 'bal-neg' : '');
+    }
+
+    // ----- Pagar / eliminar una cuenta por pagar -----
+    let ppgItem = null, ppgId = null, ppgEnviando = false;
+
+    function abrirModalPagarPP(i) {
+      const it = balDatos && balDatos.porPagar.items[i];
+      if (!it || it.pagado) return;
+      ppgItem = it; ppgId = uuid(); ppgEnviando = false;
+      document.getElementById('ppg-info').textContent = it.descripcion + ' · ' + it.sede;
+      document.getElementById('ppg-monto').value = it.monto;
+      llenarMetodos('ppg-metodo');
+      ajustarPagador('ppg-pagador', 'ppg-metodo', 'Carlos');
+      const btn = document.getElementById('ppg-btn');
+      btn.disabled = false; btn.textContent = 'Pagar y registrar gasto';
+      const modal = document.getElementById('modal-pagar-pp');
+      modal.style.display = 'flex';
+      setTimeout(() => modal.classList.add('active'), 10);
+    }
+
+    function cerrarModalPagarPP(e) {
+      if (e && e.target !== document.getElementById('modal-pagar-pp')) return;
+      const modal = document.getElementById('modal-pagar-pp');
+      modal.classList.remove('active');
+      setTimeout(() => modal.style.display = 'none', 300);
+    }
+
+    function confirmarPagarPP() {
+      if (ppgEnviando || !ppgItem) return;
+      const monto = parseFloat(document.getElementById('ppg-monto').value);
+      if (!isFinite(monto) || monto <= 0) { alert('Revisa el monto a pagar.'); return; }
+      const it = ppgItem, btn = document.getElementById('ppg-btn');
+      ppgEnviando = true; btn.disabled = true; btn.textContent = 'Registrando...';
+      enviarAPI('pagarPorPagar', {
+        id: it.id, fila: it.fila, descripcionOriginal: it.descripcion,
+        monto: Math.round(monto * 100) / 100,
+        pagadoPor: document.getElementById('ppg-pagador').value,
+        metodo: document.getElementById('ppg-metodo').value,
+        idempotencyId: ppgId
+      }, 30000).then(function (r) {
+        ppgEnviando = false; btn.disabled = false; btn.textContent = 'Pagar y registrar gasto';
+        if (r.ok) {
+          cerrarModalPagarPP();
+          balLeerDOM();
+          cargarBalance(true); // la cuenta sale de la lista y el gasto ya cuenta en el mes
+          return;
+        }
+        alert('No se pudo registrar el pago.\n\nMotivo: ' + r.error + (r.definitivo ? '' : '\n\nRevisa tu conexión y vuelve a intentarlo.'));
+      });
+    }
+
+    function eliminarPP(i) {
+      const it = balDatos && balDatos.porPagar.items[i];
+      if (!it) return;
+      if (!confirm('¿Eliminar "' + it.descripcion + '" (' + fm(it.monto) + ')?\n\nNo se registrará como gasto.')) return;
+      balLeerDOM();
+      enviarAPI('eliminarPorPagar', { id: it.id, fila: it.fila, descripcionOriginal: it.descripcion }, 30000).then(function (r) {
+        if (r.ok) cargarBalance(true);
+        else alert('No se pudo eliminar.\n\nMotivo: ' + r.error);
+      });
+    }
+
+    document.addEventListener('visibilitychange', function () { if (document.visibilityState === 'hidden') balFlush(); });
 
     // ==========================================================
     // ARRANQUE: nada se descarga al abrir; solo se reanuda lo pendiente
