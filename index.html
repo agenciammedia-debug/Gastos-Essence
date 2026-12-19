@@ -65,14 +65,13 @@
       display: flex; align-items: center; justify-content: center; gap: 10px;
     }
     .ver-btn:active { transform: scale(0.98); }
-    .notif-btn {
-      width: 100%; background: white; color: var(--text-main); border: none; border-radius: 16px;
-      padding: 14px; font-size: 15px; font-weight: 600; cursor: pointer; margin-top: 12px;
-      display: flex; align-items: center; justify-content: center; gap: 8px;
-      box-shadow: 0 1px 3px rgba(0,0,0,0.06);
+    .notif-pill {
+      position: absolute; right: 20px; top: calc(env(safe-area-inset-top) + 22px);
+      background: #fff; color: var(--accent); border: none; border-radius: 999px;
+      padding: 8px 14px; font-size: 14px; font-weight: 600; cursor: pointer;
+      display: none; align-items: center; gap: 6px; box-shadow: 0 1px 3px rgba(0,0,0,0.10);
     }
-    .notif-btn.activo { color: #34C759; }
-    .notif-btn:active { transform: scale(0.98); }
+    .notif-pill:active { transform: scale(0.96); }
 
     /* ---------- Ver gastos ---------- */
     .back-btn { background: none; border: none; color: var(--accent); font-size: 17px; font-weight: 600; cursor: pointer; padding: 8px 0 8px 8px; }
@@ -156,6 +155,7 @@
     <div class="header">
       <h1>Gastos</h1>
       <div class="sub">¿En qué sede fue el gasto?</div>
+      <button type="button" id="notif-btn" class="notif-pill" onclick="tocarNotificaciones()">🔔 Activar</button>
     </div>
     <div class="pad">
       <button type="button" class="sede-btn" onclick="abrirModalGasto('Miraflores')">
@@ -178,8 +178,6 @@
         <svg viewBox="0 0 24 24" width="22" height="22" fill="currentColor"><path d="M3,13H7V21H3V13M17,5H21V21H17V5M10,9H14V21H10V9Z"/></svg>
         Ver Gastos
       </button>
-
-      <button type="button" id="notif-btn" class="notif-btn" style="display:none;" onclick="tocarNotificaciones()">🔔 Activar notificaciones</button>
     </div>
   </div>
 
@@ -618,7 +616,6 @@
 
     function iniciarOneSignal() {
       if (ONESIGNAL_APP_ID.indexOf('PEGA_AQUI') !== -1) return; // sin configurar: el botón no aparece
-      document.getElementById('notif-btn').style.display = 'flex';
       window.OneSignalDeferred = window.OneSignalDeferred || [];
       window.OneSignalDeferred.push(async function (OneSignal) {
         try {
@@ -637,6 +634,7 @@
           });
           const p = personaActual();
           if (p && OS.Notifications.permission) OS.login(p.toLowerCase()); // reafirma quién es este teléfono
+          if (notifActivas()) marcarNotifListas(); // ya estaba activada de antes: el botón no vuelve a salir
         } catch (e) { console.warn('OneSignal no inició', e); }
         pintarEstadoNotif();
       });
@@ -644,19 +642,22 @@
       sc.src = 'https://cdn.onesignal.com/sdks/web/v16/OneSignalSDK.page.js';
       sc.defer = true;
       document.head.appendChild(sc);
-      pintarEstadoNotif();
+      pintarEstadoNotif(); // aparece ya (sin esperar al SDK) solo si aún no se activó
     }
 
     function notifActivas() {
       try { return !!(OS && OS.Notifications.permission && OS.User.PushSubscription.optedIn && personaActual()); } catch (e) { return false; }
     }
 
+    // Una vez activadas, el botón desaparece para siempre en este teléfono
+    function notifYaListas() { try { return localStorage.getItem('gastosNotifOk') === '1'; } catch (e) { return false; } }
+    function marcarNotifListas() { try { localStorage.setItem('gastosNotifOk', '1'); } catch (e) {} }
+
     function pintarEstadoNotif() {
       const b = document.getElementById('notif-btn');
       if (!b) return;
-      const on = notifActivas();
-      b.classList.toggle('activo', on);
-      b.innerText = on ? '🔔 Notificaciones activas · ' + personaActual() : '🔔 Activar notificaciones';
+      const configurado = ONESIGNAL_APP_ID.indexOf('PEGA_AQUI') === -1;
+      b.style.display = (configurado && !notifYaListas()) ? 'flex' : 'none';
     }
 
     function tocarNotificaciones() {
@@ -691,9 +692,14 @@
       try { OS.login(nombre.toLowerCase()); } catch (e) {}
       Promise.resolve(pedido).then(function () {
         setTimeout(function () {
-          pintarEstadoNotif();
-          if (notifActivas()) mostrarToast('🔔 Notificaciones activadas · ' + nombre);
-          else alert('No se activaron. Revisa en Ajustes del iPhone → Notificaciones → Gastos que estén permitidas, y vuelve a intentarlo.');
+          if (notifActivas()) {
+            marcarNotifListas();
+            pintarEstadoNotif(); // desaparece el botón
+            mostrarToast('🔔 Notificaciones activadas · ' + nombre);
+          } else {
+            pintarEstadoNotif();
+            alert('No se activaron. Revisa en Ajustes del iPhone → Notificaciones → Gastos que estén permitidas, y vuelve a intentarlo.');
+          }
         }, 800);
       }).catch(function () { pintarEstadoNotif(); });
     }
