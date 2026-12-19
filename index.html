@@ -117,6 +117,7 @@
       -webkit-appearance: none;
       background: white url("data:image/svg+xml,%3Csvg viewBox='0 0 140 140' xmlns='http://www.w3.org/2000/svg'%3E%3Cpath d='M20 40 L70 90 L120 40' stroke='%23000' stroke-width='15' fill='none'/%3E%3C/svg%3E") no-repeat right 15px center/10px;
     }
+    .modal-input:disabled { opacity: 1; -webkit-text-fill-color: #000; color: #000; background-color: #EFEFF4; }
     .btn-principal {
       width: 100%; background: #000; color: #fff; border: none; border-radius: 14px;
       padding: 16px; font-size: 17px; font-weight: 700; cursor: pointer; margin-top: 8px;
@@ -253,7 +254,7 @@
         </div>
         <div style="flex: 1;">
           <label class="form-label">Método</label>
-          <select id="gasto-metodo" class="modal-input select-ios"></select>
+          <select id="gasto-metodo" class="modal-input select-ios" onchange="ajustarPagador('gasto-pagador', 'gasto-metodo')"></select>
         </div>
       </div>
 
@@ -295,7 +296,7 @@
         </div>
         <div style="flex: 1;">
           <label class="form-label">Método</label>
-          <select id="eg-metodo" class="modal-input select-ios"></select>
+          <select id="eg-metodo" class="modal-input select-ios" onchange="ajustarPagador('eg-pagador', 'eg-metodo')"></select>
         </div>
       </div>
       <div class="form-group" style="display: flex; gap: 10px;">
@@ -339,6 +340,20 @@
         <div id="pagar-gasto-lista" style="background: white; border-radius: 12px; overflow: hidden;"></div>
       </div>
       <button type="button" id="pagar-gasto-confirmar" class="btn-principal" onclick="confirmarPagoDirecto()">Marcar como pagado</button>
+    </div>
+  </div>
+
+  <!-- ======================= MODAL: MÉTODO DE PAGO (gastos sin método, ej. comisiones) ======================= -->
+  <div id="modal-metodo-gasto" class="modal-overlay" onclick="cerrarModalMetodoGasto(event)">
+    <div class="modal-content" onclick="event.stopPropagation()">
+      <div class="modal-header-nav">
+        <button type="button" class="modal-btn" onclick="cerrarModalMetodoGasto()" style="font-weight: 400; color: #000;">Cancelar</button>
+        <div class="modal-title">Método de pago</div>
+        <div style="width: 60px;"></div>
+      </div>
+      <div id="metodo-gasto-info" style="font-size: 14px; font-weight: 600; text-align: center; margin-bottom: 4px;"></div>
+      <div style="font-size: 13px; color: var(--text-sec); text-align: center; margin-bottom: 14px;">¿Con qué cuenta se pagó?</div>
+      <div id="metodo-gasto-lista" style="background: white; border-radius: 12px; overflow: hidden;"></div>
     </div>
   </div>
 
@@ -433,16 +448,43 @@
       return d === 'SÍ' || d === 'SI';
     }
 
-    function llenarMetodos(idSelect, valorActual) {
+    // permitirVacio: solo para gastos que aún no tienen método (ej. comisiones): muestra "Sin método"
+    function llenarMetodos(idSelect, valorActual, permitirVacio) {
       const sel = document.getElementById(idSelect);
+      const v = String(valorActual == null ? '' : valorActual).trim();
       let lista = METODOS.slice();
       // Un gasto antiguo con otro método (ej. "PLIN") conserva su valor al editarlo
-      if (valorActual && !lista.some(m => m.toUpperCase() === String(valorActual).trim().toUpperCase())) lista.push(String(valorActual).trim());
-      sel.innerHTML = lista.map(m => `<option value="${esc(m)}">${esc(m)}</option>`).join('');
-      if (valorActual) {
-        const op = Array.from(sel.options).find(o => o.value.toUpperCase() === String(valorActual).trim().toUpperCase());
+      if (v && !lista.some(m => m.toUpperCase() === v.toUpperCase())) lista.push(v);
+      sel.innerHTML = (permitirVacio ? '<option value="">— Sin método —</option>' : '') +
+        lista.map(m => `<option value="${esc(m)}">${esc(m)}</option>`).join('');
+      if (v) {
+        const op = Array.from(sel.options).find(o => o.value.toUpperCase() === v.toUpperCase());
         if (op) sel.value = op.value;
+      } else if (permitirVacio) {
+        sel.value = '';
       }
+    }
+
+    function sinMetodo(item) {
+      return !String(item && item.metodo != null ? item.metodo : '').trim();
+    }
+
+    // Regla: solo con "Cta. Persona" paga Carlos o Mari. Con cualquier banco, paga la Caja del Salón.
+    // valorInicial: valor a mostrar (si no se da, se conserva el que estaba elegido).
+    // conservar: al abrir un gasto antiguo, mantiene su pagador original aunque no cumpla la regla.
+    function ajustarPagador(idPagador, idMetodo, valorInicial, conservar) {
+      const sel = document.getElementById(idPagador);
+      const actual = valorInicial !== undefined ? valorInicial : sel.value;
+      const cta = esCtaPersona(document.getElementById(idMetodo).value);
+      const opciones = cta ? [['Carlos', 'Carlos'], ['Mari', 'Mari']] : [['Caja', 'Caja del Salón']];
+      let elegido = cta ? ((actual === 'Carlos' || actual === 'Mari') ? actual : 'Carlos') : 'Caja';
+      if (conservar && actual && !opciones.some(o => o[0] === actual)) {
+        opciones.push([actual, actual === 'Caja' ? 'Caja del Salón' : actual]);
+        elegido = actual;
+      }
+      sel.innerHTML = opciones.map(o => `<option value="${esc(o[0])}">${esc(o[1])}</option>`).join('');
+      sel.value = elegido;
+      sel.disabled = opciones.length === 1; // Caja del Salón queda fija
     }
 
     function fijarSelect(id, valor) {
@@ -604,8 +646,8 @@
     function abrirModalGasto(sede) {
       document.getElementById('gasto-desc').value = '';
       document.getElementById('gasto-monto').value = '';
-      document.getElementById('gasto-pagador').value = 'Carlos';
       llenarMetodos('gasto-metodo');
+      ajustarPagador('gasto-pagador', 'gasto-metodo', 'Carlos'); // Cta. Persona (primera opción) -> Carlos o Mari
       document.getElementById('gasto-sede').value = sede || 'Miraflores';
       idGastoNuevo = uuid(); // el mismo id para todos los toques de "Guardar" de este gasto
       guardandoGasto = false;
@@ -783,7 +825,7 @@
     }
 
     function modalAbierto() {
-      return ['modal-editar-gasto', 'modal-pagar-gasto', 'modal-gasto'].some(id => document.getElementById(id).classList.contains('active'));
+      return ['modal-editar-gasto', 'modal-pagar-gasto', 'modal-gasto', 'modal-metodo-gasto'].some(id => document.getElementById(id).classList.contains('active'));
     }
 
     function refrescarGastos() {
@@ -878,7 +920,7 @@
 
         const coincidePersona = (filtroPersona === 'todos' || item.pagadoPor === filtroPersona);
         const coincideSedeGasto = (sedeActual === 'todas' || sedeGasto === sedeActual);
-        const coincidePendiente = !soloPendientesGastos || (!estaDevuelto && item.pagadoPor !== "Caja");
+        const coincidePendiente = !soloPendientesGastos || (!estaDevuelto && item.pagadoPor !== "Caja") || sinMetodo(item);
         let coincideTiempo = false;
 
         if (filtroTiempo === 'todo') coincideTiempo = true;
@@ -902,6 +944,9 @@
         let badgeStyle = estaDevuelto ? 'background:#E5E5EA; color:var(--text-sec);' : 'background:rgba(255,45,85,0.1); color:#FF2D55;';
         let badgeText = estaDevuelto ? 'Pagado/Cuadrado' : 'Pendiente';
         if (item.pagadoPor === "Caja") { badgeStyle = 'background:#E5E5EA; color:var(--text-main);'; badgeText = 'Gasto de Caja'; }
+        // Sin método de pago (ej. comisiones semanales): queda "Pendiente" hasta elegir el banco
+        const faltaMetodo = sinMetodo(item) && !esDevuelto(item);
+        if (faltaMetodo) { badgeStyle = 'background:rgba(255,45,85,0.1); color:#FF2D55;'; badgeText = 'Pendiente'; }
         const guardando = !!item._enviando || !item.fila;
         if (guardando) { badgeStyle = 'background:rgba(255,149,0,0.15); color:#FF9500;'; badgeText = '⏳ Guardando...'; }
 
@@ -911,6 +956,7 @@
 
         const editable = index >= 0 && !!item.fila;
         const botones = editable ? `
+          ${faltaMetodo ? `<button type="button" onclick="event.stopPropagation(); abrirModalMetodoGasto(${index})" style="background:none; border:1px solid #FF3B30; padding:4px 12px; border-radius:6px; font-size:11px; font-weight:700; color:#FF3B30; cursor:pointer;">Método de pago</button>` : ''}
           ${!estaDevuelto && item.pagadoPor !== "Caja" ? `<button type="button" onclick="event.stopPropagation(); pagarGastoBoton(${index})" style="background:none; border:1px solid #E5E5EA; padding:4px 12px; border-radius:6px; font-size:11px; font-weight:600; color:#000; cursor:pointer;">Marcar Pagado</button>` : ''}
           <button type="button" onclick="event.stopPropagation(); confirmarEliminarGasto(${index})" style="background:none; border:none; padding:4px; display:flex; align-items:center; justify-content:center; cursor:pointer;">
             <svg viewBox="0 0 24 24" style="width:18px; height:18px; fill:#FF3B30;"><path d="M19,4H15.5L14.5,3H9.5L8.5,4H5V6H19M6,19A2,2 0 0,0 8,21H16A2,2 0 0,0 18,19V7H6V19Z"/></svg>
@@ -923,7 +969,7 @@
               <div style="font-weight: 700; font-size: 16px; white-space: nowrap;">S/. ${montoLimpio.toFixed(2)}</div>
             </div>
             <div style="font-size: 12px; color: var(--text-sec); margin-bottom: 12px;">
-              ${esc(String(item.fecha || '').split(" ")[0])} • Pagó: <strong>${esc(pagador)}</strong> en ${esc(item.metodo)}
+              ${esc(String(item.fecha || '').split(" ")[0])} • Pagó: <strong>${esc(pagador)}</strong>${sinMetodo(item) ? ' · falta el método de pago' : ' en ' + esc(item.metodo)}
             </div>
             <div style="display: flex; justify-content: space-between; align-items: center;">
               <div>
@@ -956,8 +1002,8 @@
       document.getElementById('eg-desc').value = item.descripcion || '';
       document.getElementById('eg-monto').value = limpiarMonto(item.monto) || '';
       document.getElementById('eg-fecha').value = fechaGastoAISO(item.fecha);
-      fijarSelect('eg-pagador', item.pagadoPor);
-      llenarMetodos('eg-metodo', item.metodo);
+      llenarMetodos('eg-metodo', item.metodo, sinMetodo(item));
+      ajustarPagador('eg-pagador', 'eg-metodo', item.pagadoPor, true);
       fijarSelect('eg-sede', sedeDe(item));
       document.getElementById('eg-estado').value = esDevuelto(item) ? 'Sí' : 'No';
 
@@ -1032,6 +1078,58 @@
           alert("No se pudo guardar el cambio. Revisa tu conexión e inténtalo de nuevo." + motivoError());
         } else {
           guardarCacheGastos();
+        }
+      });
+    }
+
+    // ==========================================================
+    // MÉTODO DE PAGO (gastos sin método, ej. comisiones semanales)
+    // ==========================================================
+    let gastoMetodo = null;
+    let cuentasMetodoActual = [];
+
+    function abrirModalMetodoGasto(index) {
+      const item = gastosDataGlobal[index];
+      if (!item || !item.fila) return;
+      gastoMetodo = item;
+      // Los bancos (sin Cta. Persona: con ella pagaría Carlos o Mari, no la Caja)
+      cuentasMetodoActual = METODOS.filter(c => !esCtaPersona(c));
+      document.getElementById('metodo-gasto-info').innerText =
+        item.descripcion + ' · ' + formatearMoneda(limpiarMonto(item.monto)) + ' · ' + sedeDe(item);
+      document.getElementById('metodo-gasto-lista').innerHTML = cuentasMetodoActual.map((c, i) => `
+        <div onclick="elegirMetodoGasto(${i})" style="padding: 16px; font-size: 16px; font-weight: 600; text-align: center; border-bottom: 0.5px solid #E5E5EA; cursor: pointer; color: var(--accent);">${esc(c)}</div>
+      `).join('');
+      const modal = document.getElementById('modal-metodo-gasto');
+      modal.style.display = 'flex';
+      setTimeout(() => modal.classList.add('active'), 10);
+    }
+
+    function cerrarModalMetodoGasto(e) {
+      if (e && e.target !== document.getElementById('modal-metodo-gasto')) return;
+      const modal = document.getElementById('modal-metodo-gasto');
+      modal.classList.remove('active');
+      setTimeout(() => modal.style.display = 'none', 300);
+    }
+
+    function elegirMetodoGasto(i) {
+      const item = gastoMetodo;
+      const cuenta = cuentasMetodoActual[i];
+      if (!item || !cuenta) return;
+      const datos = datosParaServidor(item, { metodo: cuenta });
+      const metodoAnterior = item.metodo;
+      item.metodo = cuenta;
+      gastoMetodo = null;
+      cerrarModalMetodoGasto();
+      mostrarGastos();
+
+      escribirGasto('actualizarGasto', datos).then(function (res) {
+        if (res === null) {
+          item.metodo = metodoAnterior;
+          mostrarGastos();
+          alert("No se pudo guardar el método de pago. Revisa tu conexión e inténtalo de nuevo." + motivoError());
+        } else {
+          guardarCacheGastos();
+          mostrarToast('✅ Método de pago: ' + cuenta);
         }
       });
     }
