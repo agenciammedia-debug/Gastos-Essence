@@ -65,6 +65,13 @@
       display: flex; align-items: center; justify-content: center; gap: 10px;
     }
     .ver-btn:active { transform: scale(0.98); }
+    .sug-box { position: absolute; left: 0; right: 0; top: 100%; margin-top: 4px; background: #fff; border-radius: 14px; box-shadow: 0 8px 28px rgba(0,0,0,0.18); z-index: 50; overflow: hidden; display: none; }
+    .sug-item { display: flex; justify-content: space-between; align-items: center; gap: 10px; padding: 12px 16px; border-bottom: 0.5px solid #E5E5EA; cursor: pointer; }
+    .sug-item:last-child { border-bottom: none; }
+    .sug-item:active { background: #E9E9EF; }
+    .sug-desc { font-size: 16px; font-weight: 500; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .sug-desc b { font-weight: 700; color: var(--accent); }
+    .sug-meta { font-size: 13px; color: var(--text-sec); white-space: nowrap; flex-shrink: 0; }
     .ver-btn-alt { background: #fff; color: #000; box-shadow: 0 4px 14px rgba(0,0,0,0.06); }
     .btn-secundario {
       width: 100%; background: #fff; color: #FF9500; border: 1.5px solid #FF9500; border-radius: 14px;
@@ -314,7 +321,7 @@
         <div style="width: 60px;"></div>
       </div>
 
-      <div class="form-group"><label class="form-label">¿En qué gastamos?</label><input type="text" id="gasto-desc" class="modal-input" placeholder="Ej: Sueldo Mari, Insumos acrílico, Alquiler..." autocomplete="off"></div>
+      <div class="form-group" style="position: relative;"><label class="form-label">¿En qué gastamos?</label><input type="text" id="gasto-desc" class="modal-input" placeholder="Ej: Sueldo Mari, Insumos acrílico, Alquiler..." autocomplete="off" autocapitalize="sentences" oninput="mostrarSugerencias()" onfocus="mostrarSugerencias()" onblur="setTimeout(ocultarSugerencias, 150)"><div id="gasto-sug" class="sug-box"></div></div>
       <div class="form-group"><label class="form-label">Monto (S/.)</label><input type="number" id="gasto-monto" class="modal-input" placeholder="Ej: 150" inputmode="decimal" pattern="[0-9]*"></div>
 
       <div class="form-group" style="display: flex; gap: 10px;">
@@ -869,6 +876,60 @@
       badge.style.display = 'block';
     }
 
+    // ==========================================================
+    // SUGERENCIAS al escribir la descripción (a partir de gastos pasados)
+    // ==========================================================
+    function sinTildes(t) { return String(t == null ? '' : t).toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, ''); }
+
+    // Lista única de descripciones pasadas: la más usada primero; datos del último uso
+    function descripcionesPasadas() {
+      const fuente = gastosCargados ? gastosDataGlobal : (leerCacheGastos() || []);
+      const mapa = {};
+      fuente.forEach(function (g) { // vienen del más reciente al más antiguo
+        const d = String(g.descripcion || '').trim();
+        if (!d || /\(pago parcial\)\s*$/i.test(d) || /^comisi[oó]n /i.test(d)) return; // los pagos parciales y comisiones no se sugieren
+        const k = sinTildes(d);
+        if (!mapa[k]) mapa[k] = { desc: d, n: 0, monto: limpiarMonto(g.monto), pagadoPor: g.pagadoPor, metodo: g.metodo, sede: sedeDe(g) };
+        mapa[k].n++;
+      });
+      return Object.keys(mapa).map(function (k) { return mapa[k]; });
+    }
+
+    function mostrarSugerencias() {
+      const box = document.getElementById('gasto-sug');
+      const q = sinTildes(document.getElementById('gasto-desc').value.trim());
+      if (!q) { box.style.display = 'none'; return; }
+      const lista = descripcionesPasadas().filter(function (x) { return sinTildes(x.desc).indexOf(q) !== -1 && sinTildes(x.desc) !== q; })
+        .map(function (x) { const i = sinTildes(x.desc).indexOf(q); return { x: x, rank: (i === 0 ? 0 : (/\s/.test(sinTildes(x.desc).charAt(i - 1)) ? 1 : 2)) }; })
+        .sort(function (a, b) { return a.rank - b.rank || b.x.n - a.x.n; }).slice(0, 5);
+      if (!lista.length) { box.style.display = 'none'; return; }
+      window._sugActual = lista.map(function (o) { return o.x; });
+      box.innerHTML = lista.map(function (o, i) {
+        const d = o.x.desc, ini = sinTildes(d).indexOf(q);
+        const resaltado = esc(d.slice(0, ini)) + '<b>' + esc(d.slice(ini, ini + q.length)) + '</b>' + esc(d.slice(ini + q.length));
+        return '<div class="sug-item" onpointerdown="event.preventDefault(); elegirSugerencia(' + i + ')"><span class="sug-desc">' + resaltado + '</span><span class="sug-meta">' + formatearMoneda(o.x.monto) + '</span></div>';
+      }).join('');
+      box.style.display = 'block';
+    }
+
+    function ocultarSugerencias() { const b = document.getElementById('gasto-sug'); if (b) b.style.display = 'none'; }
+
+    // Al elegir: rellena descripción, monto, pagador y método del último uso (la sede la deja como se eligió)
+    function elegirSugerencia(i) {
+      const x = (window._sugActual || [])[i];
+      if (!x) return;
+      document.getElementById('gasto-desc').value = x.desc;
+      const m = document.getElementById('gasto-monto');
+      if (x.monto > 0) m.value = x.monto;
+      const met = String(x.metodo || '').trim();
+      if (met) {
+        llenarMetodos('gasto-metodo', met);
+        ajustarPagador('gasto-pagador', 'gasto-metodo', x.pagadoPor);
+      }
+      ocultarSugerencias();
+      m.focus(); try { m.select(); } catch (e) {}
+    }
+
     function abrirModalGasto(sede) {
       document.getElementById('gasto-desc').value = '';
       document.getElementById('gasto-monto').value = '';
@@ -878,6 +939,8 @@
       idGastoNuevo = uuid(); // el mismo id para todos los toques de "Guardar" de este gasto
       guardandoGasto = false;
       idPendienteNuevo = null; guardandoPendiente = false;
+      ocultarSugerencias();
+      if (!gastosCargados && !cargandoGastos) intentarCargarGastos(0); // trae el historial para sugerir (si hay caché, se usa al instante)
       const bp = document.getElementById('btn-gasto-pendiente'); bp.disabled = false; bp.textContent = '🕒 Gasto pendiente (por pagar)';
       const modal = document.getElementById('modal-gasto');
       modal.style.display = 'flex';
