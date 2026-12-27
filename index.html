@@ -72,6 +72,30 @@
     .sug-desc { font-size: 16px; font-weight: 500; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
     .sug-desc b { font-weight: 700; color: var(--accent); }
     .sug-meta { font-size: 13px; color: var(--text-sec); white-space: nowrap; flex-shrink: 0; }
+    .ver-btn-pres { background: var(--accent); color: #fff; }
+    /* ---------- Presupuesto ---------- */
+    .pres-hero { background: #000; color: #fff; border-radius: 20px; padding: 20px; margin-bottom: 14px; display: flex; gap: 16px; align-items: center; }
+    .pres-hero-txt { flex: 1; min-width: 0; font-size: 13px; }
+    .pres-hero-txt .lin { display: flex; justify-content: space-between; padding: 3px 0; opacity: 0.85; }
+    .pres-hero-txt .lin b { font-size: 15px; opacity: 1; white-space: nowrap; }
+    .pres-chips { display: flex; gap: 6px; flex-wrap: wrap; margin-top: 8px; }
+    .pres-chip { font-size: 11px; font-weight: 700; padding: 4px 9px; border-radius: 999px; background: rgba(255,255,255,0.14); }
+    .pres-sec { font-size: 12px; font-weight: 700; color: var(--text-sec); text-transform: uppercase; letter-spacing: 0.4px; margin: 18px 4px 8px; display: flex; justify-content: space-between; align-items: center; }
+    .pres-add { background: var(--accent); color: #fff; border: none; border-radius: 999px; padding: 6px 13px; font-size: 13px; font-weight: 700; cursor: pointer; text-transform: none; letter-spacing: 0; }
+    .pres-card { background: #fff; border-radius: 18px; padding: 14px 16px; margin-bottom: 10px; box-shadow: 0 4px 14px rgba(0,0,0,0.05); cursor: pointer; }
+    .pres-fila { display: flex; align-items: center; gap: 12px; }
+    .pres-fecha { width: 46px; height: 50px; border-radius: 12px; background: var(--search-bg); display: flex; flex-direction: column; align-items: center; justify-content: center; flex-shrink: 0; line-height: 1.1; }
+    .pres-fecha b { font-size: 20px; } .pres-fecha small { font-size: 10px; text-transform: uppercase; color: var(--text-sec); font-weight: 600; }
+    .pres-info { flex: 1; min-width: 0; }
+    .pres-info .n { font-size: 16px; font-weight: 700; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .pres-info .s { font-size: 12px; color: var(--text-sec); margin-top: 2px; }
+    .pres-estado { font-size: 11px; font-weight: 700; padding: 3px 8px; border-radius: 6px; white-space: nowrap; }
+    .pres-barra { height: 9px; background: #E5E5EA; border-radius: 999px; overflow: hidden; margin-top: 10px; }
+    .pres-barra > div { height: 100%; border-radius: 999px; transition: width 0.4s ease; }
+    .pres-pie { display: flex; justify-content: space-between; align-items: center; margin-top: 7px; font-size: 12px; color: var(--text-sec); }
+    .pres-pagar { background: var(--accent); color: #fff; border: none; border-radius: 9px; padding: 6px 13px; font-size: 13px; font-weight: 700; cursor: pointer; }
+    .est-ok { background: rgba(52,199,89,0.15); color: #1E9B40; } .est-warn { background: rgba(255,149,0,0.17); color: #D97700; }
+    .est-mal { background: rgba(255,59,48,0.14); color: #FF3B30; } .est-pend { background: #E5E5EA; color: #6E6E73; }
     .ver-btn-alt { background: #fff; color: #000; box-shadow: 0 4px 14px rgba(0,0,0,0.06); }
     .btn-secundario {
       width: 100%; background: #fff; color: #FF9500; border: 1.5px solid #FF9500; border-radius: 14px;
@@ -227,6 +251,10 @@
         <svg viewBox="0 0 24 24" width="22" height="22" fill="currentColor"><path d="M3,13H7V21H3V13M17,5H21V21H17V5M10,9H14V21H10V9Z"/></svg>
         Ver Gastos
       </button>
+      <button type="button" class="ver-btn ver-btn-pres" onclick="irAPresupuesto()">
+        <svg viewBox="0 0 24 24" width="22" height="22" fill="currentColor"><path d="M12 2a10 10 0 1 0 10 10h-10V2zm2 .2V10h7.8A10 10 0 0 0 14 2.2z"/></svg>
+        Presupuesto
+      </button>
       <button type="button" class="ver-btn ver-btn-alt" onclick="irABalance()">
         <svg viewBox="0 0 24 24" width="22" height="22" fill="currentColor"><path d="M21 18v1c0 1.1-.9 2-2 2H5a2 2 0 0 1-2-2V5c0-1.1.9-2 2-2h14c1.1 0 2 .9 2 2v1h-9a2 2 0 0 0-2 2v8c0 1.1.9 2 2 2h9zm-9-2h10V8H12v8zm4-2.5a1.5 1.5 0 1 1 0-3 1.5 1.5 0 0 1 0 3z"/></svg>
         Balance Mensual
@@ -281,6 +309,10 @@
         </button>
       </div>
 
+      <div class="search-container" style="margin-top: -4px;">
+        <input type="search" id="gastos-buscar" class="search-bar" placeholder="🔍 Buscar gasto (ej: facebook, 150, Carlos)" autocomplete="off" oninput="mostrarGastos()">
+      </div>
+
       <div id="gastos-rango-fechas" style="display: none; gap: 10px; margin-bottom: 16px;">
         <input type="date" id="gastos-fecha-inicio" class="search-bar" style="font-size: 14px; flex: 1;" onchange="mostrarGastos()">
         <input type="date" id="gastos-fecha-fin" class="search-bar" style="font-size: 14px; flex: 1;" onchange="mostrarGastos()">
@@ -289,6 +321,25 @@
       <div id="sync-note" class="sync-note"></div>
       <div id="loading-gastos" class="loader">Cargando gastos...</div>
       <div id="lista-gastos"></div>
+    </div>
+  </div>
+
+  <!-- ======================= PRESUPUESTO ======================= -->
+  <div id="view-presupuesto" class="view-container">
+    <div class="header">
+      <div style="display: flex; justify-content: space-between; align-items: center;">
+        <h1>Presupuesto</h1>
+        <button type="button" class="back-btn" onclick="irAInicio()">‹ Inicio</button>
+      </div>
+      <div class="mes-nav">
+        <button type="button" id="pres-prev" class="mes-btn" onclick="presCambiarMes(-1)" aria-label="Mes anterior">‹</button>
+        <div id="pres-mes-label" class="mes-label"></div>
+        <button type="button" id="pres-next" class="mes-btn" onclick="presCambiarMes(1)" aria-label="Mes siguiente">›</button>
+      </div>
+    </div>
+    <div class="pad">
+      <div id="pres-loader" class="loader">Cargando presupuesto...</div>
+      <div id="pres-contenido" style="display: none;"></div>
     </div>
   </div>
 
@@ -422,6 +473,34 @@
         <div id="pagar-gasto-lista" style="background: white; border-radius: 12px; overflow: hidden;"></div>
       </div>
       <button type="button" id="pagar-gasto-confirmar" class="btn-principal" onclick="confirmarPagoDirecto()">Marcar como pagado</button>
+    </div>
+  </div>
+
+  <!-- ======================= MODAL: PAGO DEL PRESUPUESTO ======================= -->
+  <div id="modal-presupuesto" class="modal-overlay" onclick="cerrarModalPres(event)">
+    <div class="modal-content" onclick="event.stopPropagation()">
+      <div class="modal-header-nav">
+        <button type="button" class="modal-btn" onclick="cerrarModalPres()" style="font-weight: 400; color: #000;">Cancelar</button>
+        <div class="modal-title" id="pres-modal-titulo">Nuevo pago</div>
+        <button type="button" class="modal-btn" onclick="guardarPres()" style="color: #000;">Guardar</button>
+      </div>
+      <div class="form-group"><label class="form-label">¿Qué se paga?</label><input type="text" id="pm-nombre" class="modal-input" placeholder="Ej: Alquiler Miraflores, Facebook Ads, Contadora" autocomplete="off"></div>
+      <div class="form-group" style="display: flex; gap: 10px;">
+        <div style="flex: 1;"><label class="form-label">Monto (S/.)</label><input type="number" id="pm-monto" class="modal-input" inputmode="decimal" step="0.01"></div>
+        <div style="flex: 1;"><label class="form-label">Día de pago</label><input type="number" id="pm-dia" class="modal-input" inputmode="numeric" min="1" max="31" placeholder="1 a 31"></div>
+      </div>
+      <div class="form-group">
+        <label class="form-label">Sede del gasto</label>
+        <select id="pm-sede" class="modal-input select-ios">
+          <option value="Todas">Todas</option><option value="Miraflores">Miraflores</option><option value="Surco">Surco</option><option value="General">General</option>
+        </select>
+      </div>
+      <div class="form-group">
+        <label class="form-label">Palabra clave (para reconocer el pago)</label>
+        <input type="text" id="pm-clave" class="modal-input" placeholder="Si la dejas vacía se usa el nombre" autocomplete="off">
+        <div style="font-size: 12px; color: var(--text-sec); margin: 6px 0 0 5px; line-height: 1.4;">Los gastos del mes cuya descripción tenga esta palabra cuentan como pagados. Puedes poner varias separadas por coma (ej: alquiler, renta).</div>
+      </div>
+      <button type="button" id="pm-eliminar" class="btn-secundario" style="color: #FF3B30; border-color: #FF3B30; display: none;" onclick="eliminarPres()">Eliminar este pago</button>
     </div>
   </div>
 
@@ -981,7 +1060,7 @@
       if (almacenamientoRoto) {
         setTimeout(() => mostrarToast('⚠️ Se está enviando: no cierres la app hasta que termine'), 2800);
       }
-      if (gastosCargados && vistaActivaId() === 'view-gastos') mostrarGastos();
+      repintarVistas();
       procesarCola();
     }
 
@@ -1015,7 +1094,7 @@
             });
             guardarCacheGastos();
           }
-          if (vistaActivaId() === 'view-gastos') mostrarGastos();
+          repintarVistas();
           programarRefrescoGastos();
           if (getCola().length) procesarCola();
           return;
@@ -1025,7 +1104,7 @@
           // El servidor lo rechazó (no es un problema de conexión): se saca de la cola para no reintentar para siempre
           if (idx !== -1) actual.splice(idx, 1);
           guardarCola(actual);
-          if (vistaActivaId() === 'view-gastos') mostrarGastos();
+          repintarVistas();
           alert('No se pudo registrar el gasto "' + item.descripcion + '" (' + formatearMoneda(item.monto) + ').\n\nMotivo: ' + r.error + '\n\nRegístralo de nuevo corrigiendo el dato.');
           if (getCola().length) procesarCola();
           return;
@@ -1098,7 +1177,7 @@
           guardarCacheGastos();
           loader.style.display = 'none';
           notaSync('');
-          if (vistaActivaId() === 'view-gastos') mostrarGastos();
+          repintarVistas();
           return;
         }
         const motivo = r.ok ? 'La API respondió con un formato inesperado.' : r.error;
@@ -1116,7 +1195,7 @@
     }
 
     function modalAbierto() {
-      return ['modal-editar-gasto', 'modal-pagar-gasto', 'modal-gasto', 'modal-metodo-gasto', 'modal-pagar-pp'].some(id => document.getElementById(id).classList.contains('active'));
+      return ['modal-editar-gasto', 'modal-pagar-gasto', 'modal-gasto', 'modal-metodo-gasto', 'modal-pagar-pp', 'modal-presupuesto'].some(id => document.getElementById(id).classList.contains('active'));
     }
 
     function refrescarGastos() {
@@ -1129,7 +1208,7 @@
         if (firmaGastos(datos) === firmaGastos(gastosDataGlobal)) return; // nada cambió
         gastosDataGlobal = datos;
         guardarCacheGastos();
-        if (vistaActivaId() === 'view-gastos') mostrarGastos();
+        repintarVistas();
       });
     }
 
@@ -1189,6 +1268,12 @@
       divRango.style.display = (filtroTiempo === 'rango') ? 'flex' : 'none';
 
       let deudaCarlos = 0, deudaMari = 0, totalGastadoPeriodo = 0;
+      const textoBusqueda = sinTildes(document.getElementById('gastos-buscar').value.trim());
+      // La búsqueda mira descripción, quién pagó, método, sede, monto y fecha
+      const coincideBusqueda = function (g) {
+        if (!textoBusqueda) return true;
+        return sinTildes([g.descripcion, g.pagadoPor, g.metodo, sedeDe(g), g.monto, g.fecha].join(' ')).indexOf(textoBusqueda) !== -1;
+      };
 
       const hoy = new Date();
       hoy.setHours(0, 0, 0, 0);
@@ -1200,8 +1285,8 @@
         const estaDevuelto = esDevuelto(item);
         const sedeGasto = sedeDe(item);
 
-        // 1. Deudas: son personales, se calculan siempre sobre todas las sedes
-        if (!estaDevuelto) {
+        // 1. Deudas: son personales, se calculan siempre sobre todas las sedes (y siguen la búsqueda)
+        if (!estaDevuelto && coincideBusqueda(item)) {
           if (item.pagadoPor === "Carlos") deudaCarlos += montoLimpio;
           if (item.pagadoPor === "Mari") deudaMari += montoLimpio;
         }
@@ -1228,7 +1313,7 @@
           else if (iI) coincideTiempo = (fFila.getTime() === new Date(iI + "T00:00:00").getTime());
         }
 
-        if (!(coincidePersona && coincideTiempo && coincideSedeGasto && coincidePendiente)) return;
+        if (!(coincidePersona && coincideTiempo && coincideSedeGasto && coincidePendiente && coincideBusqueda(item))) return;
 
         totalGastadoPeriodo += montoLimpio;
 
@@ -2006,6 +2091,245 @@
     }
 
     document.addEventListener('visibilitychange', function () { if (document.visibilityState === 'hidden') balFlush(); });
+
+    // ==========================================================
+    // PRESUPUESTO: pagos fijos, cuándo vencen y cuánto se lleva pagado
+    // ==========================================================
+    const MES_AB = ['ene', 'feb', 'mar', 'abr', 'may', 'jun', 'jul', 'ago', 'sep', 'oct', 'nov', 'dic'];
+    const CLAVE_CACHE_PRES = 'gastosPresCacheV1';
+    let presItems = null, presMes = mesActualISO(), presSeq = 0, presEditId = null, presLista = [], presIdNuevo = null, presGuardando = false;
+
+    function repintarVistas() {
+      const v = vistaActivaId();
+      if (v === 'view-gastos' && gastosCargados) mostrarGastos();
+      else if (v === 'view-presupuesto' && presItems) pintarPresupuesto();
+    }
+
+    function irAPresupuesto() {
+      mostrarVista('view-presupuesto');
+      presMes = mesActualISO();
+      if (!presItems) { try { const c = JSON.parse(localStorage.getItem(CLAVE_CACHE_PRES) || 'null'); if (Array.isArray(c)) presItems = c; } catch (e) {} }
+      if (presItems) pintarPresupuesto();
+      else { document.getElementById('pres-contenido').style.display = 'none'; const l = document.getElementById('pres-loader'); l.style.display = 'block'; l.textContent = 'Cargando presupuesto...'; }
+      document.getElementById('pres-mes-label').textContent = etiquetaMes(presMes);
+      cargarPresupuesto();
+    }
+
+    function presCambiarMes(d) {
+      const nuevo = sumarMesISO(presMes, d);
+      presMes = nuevo;
+      if (presItems) pintarPresupuesto();
+    }
+
+    // Trae los pagos del presupuesto y los gastos (para saber lo que ya se pagó)
+    function cargarPresupuesto() {
+      const seq = ++presSeq;
+      Promise.all([enviarAPI('obtenerPresupuesto', null, 30000), enviarAPI('obtenerDatosGastos', null, 30000)]).then(function (rs) {
+        if (seq !== presSeq) return;
+        const rp = rs[0], rg = rs[1];
+        if (rg.ok && Array.isArray(rg.data) && gastosEscriturasPendientes === 0) {
+          gastosDataGlobal = rg.data; gastosCargados = true; guardarCacheGastos();
+        }
+        if (rp.ok && rp.data && Array.isArray(rp.data.items)) {
+          presItems = rp.data.items;
+          try { localStorage.setItem(CLAVE_CACHE_PRES, JSON.stringify(presItems)); } catch (e) {}
+          if (vistaActivaId() === 'view-presupuesto') pintarPresupuesto();
+        } else if (!presItems) {
+          const l = document.getElementById('pres-loader');
+          document.getElementById('pres-contenido').style.display = 'none'; l.style.display = 'block';
+          l.innerHTML = 'No se pudo cargar.<br><span style="font-size:12px;color:#FF3B30;display:block;margin:8px 10px;">' + esc(rp.ok ? 'Respuesta inesperada.' : rp.error) +
+            '</span><a href="#" onclick="event.preventDefault(); irAPresupuesto();" style="color: var(--accent); font-weight: 600;">Reintentar</a>';
+        }
+      });
+    }
+
+    function clavesDe(it) {
+      return String(it.clave || it.nombre || '').split(',').map(sinTildes).map(function (k) { return k.trim(); }).filter(Boolean);
+    }
+
+    // Todo el cálculo (sin tocar la pantalla). hoy = Date a las 00:00
+    function calcularPresupuesto(items, gastos, mes, hoy) {
+      const p = mes.split('-'), y = Number(p[0]), m = Number(p[1]);
+      const diasMes = new Date(y, m, 0).getDate();
+      const filas = items.map(function (it) { return { it: it, gastado: 0, n: 0, claves: clavesDe(it) }; });
+      let fuera = 0, nFuera = 0, totalMes = 0;
+      gastos.forEach(function (g) {
+        const f = parseFechaDMY(g.fecha);
+        if (!f || f.getFullYear() !== y || f.getMonth() + 1 !== m) return;
+        const monto = limpiarMonto(g.monto);
+        totalMes += monto;
+        const d = sinTildes(g.descripcion), sede = sedeDe(g);
+        const r = filas.find(function (x) { return (x.it.sede === 'Todas' || x.it.sede === sede) && x.claves.some(function (k) { return d.indexOf(k) !== -1; }); });
+        if (r) { r.gastado += monto; r.n++; } else { fuera += monto; nFuera++; }
+      });
+      const esteMes = (hoy.getFullYear() === y && hoy.getMonth() + 1 === m);
+      const mesPasado = (y < hoy.getFullYear()) || (y === hoy.getFullYear() && m < hoy.getMonth() + 1);
+      let presupuestado = 0, cubierto = 0, falta = 0, excedido = 0, nPagados = 0, nPorVencer = 0, nVencidos = 0;
+      filas.forEach(function (r) {
+        const it = r.it, monto = it.monto;
+        r.gastado = r2(r.gastado);
+        r.venc = new Date(y, m - 1, Math.min(it.dia, diasMes));
+        r.dias = Math.round((r.venc - hoy) / 86400000);
+        r.pct = monto > 0 ? r.gastado / monto : 0;
+        r.falta = Math.max(0, r2(monto - r.gastado));
+        r.pagado = r.gastado >= monto - 0.5;
+        if (r.pagado) { r.estado = 'pagado'; nPagados++; }
+        else if (mesPasado || (esteMes && r.dias < 0)) { r.estado = 'vencido'; nVencidos++; }
+        else if (esteMes && r.dias <= 5) { r.estado = 'porvencer'; nPorVencer++; }
+        else r.estado = 'pendiente';
+        presupuestado += monto; cubierto += Math.min(r.gastado, monto); falta += r.falta; excedido += Math.max(0, r.gastado - monto);
+      });
+      return { filas: filas, presupuestado: r2(presupuestado), cubierto: r2(cubierto), falta: r2(falta), excedido: r2(excedido),
+        fuera: r2(fuera), nFuera: nFuera, totalMes: r2(totalMes), nPagados: nPagados, nPorVencer: nPorVencer, nVencidos: nVencidos, esteMes: esteMes, mesPasado: mesPasado };
+    }
+
+    function etiquetaVenc(r, c) {
+      if (r.pagado) return 'Pagado ✓';
+      if (c.mesPasado) return 'No se pagó';
+      if (!c.esteMes) return 'Vence el ' + r.venc.getDate() + ' ' + MES_AB[r.venc.getMonth()];
+      if (r.dias < 0) return 'Vencido hace ' + (-r.dias) + (r.dias === -1 ? ' día' : ' días');
+      if (r.dias === 0) return 'Vence hoy';
+      if (r.dias === 1) return 'Vence mañana';
+      return 'Vence en ' + r.dias + ' días';
+    }
+    const CLASE_EST = { pagado: 'est-ok', vencido: 'est-mal', porvencer: 'est-warn', pendiente: 'est-pend' };
+    const COLOR_EST = { pagado: '#34C759', vencido: '#FF3B30', porvencer: '#FF9500', pendiente: '#007AFF' };
+
+    function donutPres(pct) {
+      const r = 52, c = 2 * Math.PI * r, p = Math.max(0, Math.min(1, pct));
+      return '<svg viewBox="0 0 130 130" width="118" height="118" style="flex-shrink:0"><circle cx="65" cy="65" r="' + r + '" fill="none" stroke="rgba(255,255,255,0.16)" stroke-width="14"/>' +
+        '<circle cx="65" cy="65" r="' + r + '" fill="none" stroke="#34C759" stroke-width="14" stroke-linecap="round" stroke-dasharray="' + (c * p).toFixed(1) + ' ' + c.toFixed(1) + '" transform="rotate(-90 65 65)"/>' +
+        '<text x="65" y="73" text-anchor="middle" font-size="26" font-weight="700" fill="#fff">' + Math.round(p * 100) + '%</text></svg>';
+    }
+
+    function pintarPresupuesto() {
+      document.getElementById('pres-mes-label').textContent = etiquetaMes(presMes);
+      document.getElementById('pres-next').disabled = presMes >= sumarMesISO(mesActualISO(), 3); // se puede mirar hasta 3 meses adelante
+      const hoy = new Date(); hoy.setHours(0, 0, 0, 0);
+      const gastos = itemsParaMostrar().map(function (x) { return x.it; });
+      const c = calcularPresupuesto(presItems, gastos, presMes, hoy);
+      presLista = c.filas;
+      let h = '';
+
+      if (!c.filas.length) {
+        h += '<div class="bal-card" style="text-align:center"><div style="font-size:40px">🧾</div><div style="font-size:17px;font-weight:700;margin:6px 0">Arma tu presupuesto</div>' +
+          '<div style="font-size:14px;color:var(--text-sec);line-height:1.5;margin-bottom:14px">Agrega tus pagos fijos (alquiler, sueldos, publicidad, contadora...) con su monto y el día en que se pagan. Aquí verás cuánto llevas pagado y qué vence pronto.</div>' +
+          '<button type="button" class="pres-add" style="font-size:15px;padding:10px 20px" onclick="abrirModalPres(null)">+ Agregar primer pago</button></div>';
+        const cont0 = document.getElementById('pres-contenido'); cont0.innerHTML = h;
+        document.getElementById('pres-loader').style.display = 'none'; cont0.style.display = 'block';
+        return;
+      }
+
+      // 1) Resumen
+      h += '<div class="pres-hero">' + donutPres(c.presupuestado ? c.cubierto / c.presupuestado : 0) + '<div class="pres-hero-txt">' +
+        '<div class="lin"><span>Presupuesto</span><b>' + fm(c.presupuestado) + '</b></div>' +
+        '<div class="lin"><span>Ya pagado</span><b style="color:#34C759">' + fm(c.cubierto) + '</b></div>' +
+        '<div class="lin"><span>Falta pagar</span><b style="color:' + (c.falta > 0 ? '#FFB340' : '#34C759') + '">' + fm(c.falta) + '</b></div>' +
+        '<div class="pres-chips"><span class="pres-chip">✅ ' + c.nPagados + ' pagados</span>' +
+        (c.nPorVencer ? '<span class="pres-chip" style="color:#FFB340">⏰ ' + c.nPorVencer + ' por vencer</span>' : '') +
+        (c.nVencidos ? '<span class="pres-chip" style="color:#FF6B63">⚠️ ' + c.nVencidos + ' vencidos</span>' : '') + '</div></div></div>';
+
+      // 2) Próximos pagos (lo que falta, por fecha)
+      const pend = c.filas.map(function (r, i) { return { r: r, i: i }; }).filter(function (x) { return !x.r.pagado; }).sort(function (a, b) { return a.r.venc - b.r.venc; });
+      h += '<div class="pres-sec"><span>' + (c.mesPasado ? 'Pagos que quedaron sin pagar' : 'Próximos pagos') + '</span></div>';
+      if (!pend.length) h += '<div class="bal-card" style="text-align:center;font-size:15px;font-weight:600">🎉 Todo al día este mes</div>';
+      pend.forEach(function (x) {
+        const r = x.r, it = r.it, col = COLOR_EST[r.estado];
+        h += '<div class="pres-card" onclick="abrirModalPres(' + x.i + ')"><div class="pres-fila">' +
+          '<div class="pres-fecha" style="' + (r.estado === 'vencido' ? 'background:rgba(255,59,48,0.12)' : r.estado === 'porvencer' ? 'background:rgba(255,149,0,0.15)' : '') + '"><b>' + r.venc.getDate() + '</b><small>' + MES_AB[r.venc.getMonth()] + '</small></div>' +
+          '<div class="pres-info"><div class="n">' + esc(it.nombre) + '</div><div class="s">' + (it.sede !== 'Todas' ? '📍 ' + esc(it.sede) + ' · ' : '') + 'Falta ' + fm(r.falta) + ' de ' + fm(it.monto) + '</div></div>' +
+          '<div style="text-align:right;display:flex;flex-direction:column;gap:6px;align-items:flex-end"><span class="pres-estado ' + CLASE_EST[r.estado] + '">' + etiquetaVenc(r, c) + '</span>' +
+          (c.mesPasado ? '' : '<button type="button" class="pres-pagar" onclick="event.stopPropagation(); pagarPres(' + x.i + ')">Pagar</button>') + '</div></div>' +
+          '<div class="pres-barra"><div style="width:' + Math.min(100, Math.round(r.pct * 100)) + '%;background:' + col + '"></div></div></div>';
+      });
+
+      // 3) Todo el presupuesto
+      h += '<div class="pres-sec"><span>Todo el presupuesto</span><button type="button" class="pres-add" onclick="abrirModalPres(null)">+ Agregar</button></div>';
+      c.filas.map(function (r, i) { return { r: r, i: i }; }).sort(function (a, b) { return a.r.it.dia - b.r.it.dia; }).forEach(function (x) {
+        const r = x.r, it = r.it, col = COLOR_EST[r.estado];
+        h += '<div class="pres-card" onclick="abrirModalPres(' + x.i + ')"><div class="pres-fila"><div class="pres-info"><div class="n">' + esc(it.nombre) + '</div>' +
+          '<div class="s">Día ' + it.dia + (it.sede !== 'Todas' ? ' · 📍 ' + esc(it.sede) : '') + '</div></div>' +
+          '<span class="pres-estado ' + CLASE_EST[r.estado] + '">' + etiquetaVenc(r, c) + '</span></div>' +
+          '<div class="pres-barra"><div style="width:' + Math.min(100, Math.round(r.pct * 100)) + '%;background:' + col + '"></div></div>' +
+          '<div class="pres-pie"><span>' + fm(r.gastado) + ' de ' + fm(it.monto) + (r.gastado > it.monto + 0.5 ? ' · <b style="color:#FF9500">+' + fm(r.gastado - it.monto) + ' de más</b>' : '') + '</span><span>' + Math.round(r.pct * 100) + '%</span></div></div>';
+      });
+
+      // 4) Fuera de presupuesto
+      h += '<div class="pres-sec"><span>Gastado fuera del presupuesto</span></div><div class="bal-card">' +
+        '<div class="bal-fila"><span>Otros gastos del mes (' + c.nFuera + ')</span><b>' + fm(c.fuera) + '</b></div>' +
+        '<div class="bal-fila"><span>Total gastado en el mes</span><b>' + fm(c.totalMes) + '</b></div>' +
+        (c.excedido > 0 ? '<div class="bal-fila"><span>Pagado de más en el presupuesto</span><b style="color:#FF9500">' + fm(c.excedido) + '</b></div>' : '') +
+        '<div class="bal-nota">Son los gastos que no coinciden con ninguna palabra clave del presupuesto.</div></div>';
+
+      const cont = document.getElementById('pres-contenido');
+      cont.innerHTML = h;
+      document.getElementById('pres-loader').style.display = 'none';
+      cont.style.display = 'block';
+    }
+
+    // Pagar: abre "Registrar gasto" ya llenado con lo que falta
+    function pagarPres(i) {
+      const r = presLista[i];
+      if (!r) return;
+      const it = r.it;
+      abrirModalGasto(['Miraflores', 'Surco', 'General'].indexOf(it.sede) !== -1 ? it.sede : 'General');
+      let desc = it.nombre;
+      const d = sinTildes(desc);
+      if (!r.claves.some(function (k) { return d.indexOf(k) !== -1; })) desc += ' ' + (String(it.clave).split(',')[0] || '').trim(); // para que cuente en este rubro
+      document.getElementById('gasto-desc').value = desc.trim();
+      document.getElementById('gasto-monto').value = r.falta > 0 ? r.falta : it.monto;
+    }
+
+    function abrirModalPres(i) {
+      const r = (i === null || i === undefined) ? null : presLista[i];
+      presEditId = r ? r.it.id : null;
+      presIdNuevo = uuid(); presGuardando = false;
+      document.getElementById('pres-modal-titulo').textContent = r ? 'Editar pago' : 'Nuevo pago';
+      document.getElementById('pm-nombre').value = r ? r.it.nombre : '';
+      document.getElementById('pm-monto').value = r ? r.it.monto : '';
+      document.getElementById('pm-dia').value = r ? r.it.dia : '';
+      document.getElementById('pm-sede').value = r ? r.it.sede : 'Todas';
+      document.getElementById('pm-clave').value = r ? r.it.clave : '';
+      document.getElementById('pm-eliminar').style.display = r ? 'block' : 'none';
+      const modal = document.getElementById('modal-presupuesto');
+      modal.style.display = 'flex';
+      setTimeout(() => modal.classList.add('active'), 10);
+    }
+
+    function cerrarModalPres(e) {
+      if (e && e.target !== document.getElementById('modal-presupuesto')) return;
+      const modal = document.getElementById('modal-presupuesto');
+      modal.classList.remove('active');
+      setTimeout(() => modal.style.display = 'none', 300);
+    }
+
+    function guardarPres() {
+      if (presGuardando) return;
+      const nombre = document.getElementById('pm-nombre').value.trim();
+      const monto = parseFloat(document.getElementById('pm-monto').value);
+      const dia = parseInt(document.getElementById('pm-dia').value, 10);
+      if (!nombre || !isFinite(monto) || monto <= 0 || !isFinite(dia) || dia < 1 || dia > 31) { alert('Completa el nombre, un monto válido y el día de pago (1 a 31).'); return; }
+      presGuardando = true;
+      enviarAPI('guardarPresupuestoItem', {
+        id: presEditId || '', idempotencyId: presIdNuevo, nombre: nombre, monto: Math.round(monto * 100) / 100, dia: dia,
+        sede: document.getElementById('pm-sede').value, clave: document.getElementById('pm-clave').value.trim()
+      }, 30000).then(function (r) {
+        presGuardando = false;
+        if (r.ok) { cerrarModalPres(); cargarPresupuesto(); return; }
+        alert('No se pudo guardar.\n\nMotivo: ' + r.error + (r.definitivo ? '' : '\n\nRevisa tu conexión y vuelve a tocar Guardar.'));
+      });
+    }
+
+    function eliminarPres() {
+      if (!presEditId || presGuardando) return;
+      if (!confirm('¿Eliminar este pago del presupuesto?\n\nLos gastos ya registrados no se borran.')) return;
+      presGuardando = true;
+      enviarAPI('eliminarPresupuestoItem', { id: presEditId }, 30000).then(function (r) {
+        presGuardando = false;
+        if (r.ok) { cerrarModalPres(); cargarPresupuesto(); return; }
+        alert('No se pudo eliminar.\n\nMotivo: ' + r.error);
+      });
+    }
 
     // ==========================================================
     // ARRANQUE: nada se descarga al abrir; solo se reanuda lo pendiente
