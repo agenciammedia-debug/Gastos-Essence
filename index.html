@@ -93,6 +93,8 @@
     .pres-barra { height: 9px; background: #E5E5EA; border-radius: 999px; overflow: hidden; margin-top: 10px; }
     .pres-barra > div { height: 100%; border-radius: 999px; transition: width 0.4s ease; }
     .pres-pie { display: flex; justify-content: space-between; align-items: center; margin-top: 7px; font-size: 12px; color: var(--text-sec); }
+    .per-chip { font-size: 12px; font-weight: 600; padding: 6px 11px; border-radius: 999px; border: 1px solid #D1D1D6; background: #fff; color: var(--accent); cursor: pointer; }
+    .per-chip:active { opacity: 0.6; }
     .pres-pagar { background: var(--accent); color: #fff; border: none; border-radius: 9px; padding: 6px 13px; font-size: 13px; font-weight: 700; cursor: pointer; }
     .est-ok { background: rgba(52,199,89,0.15); color: #1E9B40; } .est-warn { background: rgba(255,149,0,0.17); color: #D97700; }
     .est-mal { background: rgba(255,59,48,0.14); color: #FF3B30; } .est-pend { background: #E5E5EA; color: #6E6E73; }
@@ -255,6 +257,10 @@
         <svg viewBox="0 0 24 24" width="22" height="22" fill="currentColor"><path d="M12 2a10 10 0 1 0 10 10h-10V2zm2 .2V10h7.8A10 10 0 0 0 14 2.2z"/></svg>
         Presupuesto
       </button>
+      <button type="button" class="ver-btn ver-btn-alt ver-btn-per" onclick="irAPeriodicos()">
+        <svg viewBox="0 0 24 24" width="22" height="22" fill="currentColor"><path d="M7 7h10v3l4-4-4-4v3H5v6h2V7zm10 10H7v-3l-4 4 4 4v-3h12v-6h-2v4z"/></svg>
+        Gastos Periódicos
+      </button>
       <button type="button" class="ver-btn ver-btn-alt" onclick="irABalance()">
         <svg viewBox="0 0 24 24" width="22" height="22" fill="currentColor"><path d="M21 18v1c0 1.1-.9 2-2 2H5a2 2 0 0 1-2-2V5c0-1.1.9-2 2-2h14c1.1 0 2 .9 2 2v1h-9a2 2 0 0 0-2 2v8c0 1.1.9 2 2 2h9zm-9-2h10V8H12v8zm4-2.5a1.5 1.5 0 1 1 0-3 1.5 1.5 0 0 1 0 3z"/></svg>
         Balance Mensual
@@ -321,6 +327,20 @@
       <div id="sync-note" class="sync-note"></div>
       <div id="loading-gastos" class="loader">Cargando gastos...</div>
       <div id="lista-gastos"></div>
+    </div>
+  </div>
+
+  <!-- ======================= GASTOS PERIÓDICOS ======================= -->
+  <div id="view-periodicos" class="view-container">
+    <div class="header">
+      <div style="display: flex; justify-content: space-between; align-items: center;">
+        <h1>Gastos Periódicos</h1>
+        <button type="button" class="back-btn" onclick="irAInicio()">‹ Inicio</button>
+      </div>
+    </div>
+    <div class="pad">
+      <div id="per-loader" class="loader">Cargando gastos periódicos...</div>
+      <div id="per-contenido" style="display: none;"></div>
     </div>
   </div>
 
@@ -501,6 +521,39 @@
         <div style="font-size: 12px; color: var(--text-sec); margin: 6px 0 0 5px; line-height: 1.4;">Los gastos del mes cuya descripción tenga esta palabra cuentan como pagados. Puedes poner varias separadas por coma (ej: alquiler, renta).</div>
       </div>
       <button type="button" id="pm-eliminar" class="btn-secundario" style="color: #FF3B30; border-color: #FF3B30; display: none;" onclick="eliminarPres()">Eliminar este pago</button>
+    </div>
+  </div>
+
+  <!-- ======================= MODAL: GASTO PERIÓDICO ======================= -->
+  <div id="modal-periodico" class="modal-overlay" onclick="cerrarModalPer(event)">
+    <div class="modal-content" onclick="event.stopPropagation()">
+      <div class="modal-header-nav">
+        <button type="button" class="modal-btn" onclick="cerrarModalPer()" style="font-weight: 400; color: #000;">Cancelar</button>
+        <div class="modal-title" id="per-modal-titulo">Nuevo periódico</div>
+        <button type="button" class="modal-btn" onclick="guardarPer()" style="color: #000;">Guardar</button>
+      </div>
+      <div class="form-group"><label class="form-label">¿Qué se paga?</label><input type="text" id="pe-desc" class="modal-input" placeholder="Ej: Sueldo Fressia, Sueldo manicurista, Alquiler" autocomplete="off" autocapitalize="sentences"></div>
+      <div class="form-group" style="display: flex; gap: 10px;">
+        <div style="flex: 1;"><label class="form-label">Monto (S/.)</label><input type="number" id="pe-monto" class="modal-input" inputmode="decimal" step="0.01"></div>
+        <div style="flex: 1;"><label class="form-label">Sede</label>
+          <select id="pe-sede" class="modal-input select-ios"><option value="Miraflores">Miraflores</option><option value="Surco">Surco</option><option value="General">General</option></select>
+        </div>
+      </div>
+      <div class="form-group">
+        <label class="form-label">Días del mes en que se paga</label>
+        <input type="text" id="pe-dias" class="modal-input" placeholder="Ej: 15, 31" inputmode="numeric" autocomplete="off">
+        <div class="pres-chips" style="margin: 8px 0 0;">
+          <button type="button" class="per-chip" onclick="perChip('15, 31')">Quincenal (15 y fin de mes)</button>
+          <button type="button" class="per-chip" onclick="perChip('31')">Fin de mes</button>
+          <button type="button" class="per-chip" onclick="perChip('1')">Día 1</button>
+          <button type="button" class="per-chip" onclick="perChip('15')">Día 15</button>
+        </div>
+        <div style="font-size: 12px; color: var(--text-sec); margin: 8px 0 0 5px; line-height: 1.4;">Se crea solo ese día a las 7 am como gasto de Caja, sin método de pago, y te llega una notificación. El 31 significa el último día del mes. Empieza desde mañana.</div>
+      </div>
+      <div class="form-group" id="pe-activo-wrap" style="display: none;">
+        <label style="display: flex; align-items: center; gap: 10px; font-size: 16px;"><input type="checkbox" id="pe-activo" style="width: 22px; height: 22px;"> Activo (se crea solo)</label>
+      </div>
+      <button type="button" id="pe-eliminar" class="btn-secundario" style="color: #FF3B30; border-color: #FF3B30; display: none;" onclick="eliminarPer()">Eliminar este gasto periódico</button>
     </div>
   </div>
 
@@ -1195,7 +1248,7 @@
     }
 
     function modalAbierto() {
-      return ['modal-editar-gasto', 'modal-pagar-gasto', 'modal-gasto', 'modal-metodo-gasto', 'modal-pagar-pp', 'modal-presupuesto'].some(id => document.getElementById(id).classList.contains('active'));
+      return ['modal-editar-gasto', 'modal-pagar-gasto', 'modal-gasto', 'modal-metodo-gasto', 'modal-pagar-pp', 'modal-presupuesto', 'modal-periodico'].some(id => document.getElementById(id).classList.contains('active'));
     }
 
     function refrescarGastos() {
@@ -2103,6 +2156,7 @@
       const v = vistaActivaId();
       if (v === 'view-gastos' && gastosCargados) mostrarGastos();
       else if (v === 'view-presupuesto' && presItems) pintarPresupuesto();
+      else if (v === 'view-periodicos' && perItems) pintarPeriodicos();
     }
 
     function irAPresupuesto() {
@@ -2327,6 +2381,158 @@
       enviarAPI('eliminarPresupuestoItem', { id: presEditId }, 30000).then(function (r) {
         presGuardando = false;
         if (r.ok) { cerrarModalPres(); cargarPresupuesto(); return; }
+        alert('No se pudo eliminar.\n\nMotivo: ' + r.error);
+      });
+    }
+
+
+    // ==========================================================
+    // GASTOS PERIÓDICOS: sueldos, alquileres... se crean solos en los días indicados
+    // ==========================================================
+    const CLAVE_CACHE_PER = 'gastosPerCacheV1';
+    let perItems = null, perHoy = '', perSeq = 0, perEditId = null, perIdNuevo = null, perGuardando = false, perLista = [];
+
+    function irAPeriodicos() {
+      mostrarVista('view-periodicos');
+      if (!perItems) { try { const c = JSON.parse(localStorage.getItem(CLAVE_CACHE_PER) || 'null'); if (c && Array.isArray(c.items)) { perItems = c.items; perHoy = c.hoy || ''; } } catch (e) {} }
+      if (perItems) pintarPeriodicos();
+      else { document.getElementById('per-contenido').style.display = 'none'; const l = document.getElementById('per-loader'); l.style.display = 'block'; l.textContent = 'Cargando gastos periódicos...'; }
+      cargarPeriodicos();
+    }
+
+    function cargarPeriodicos() {
+      const seq = ++perSeq;
+      enviarAPI('obtenerPeriodicos', null, 30000).then(function (r) {
+        if (seq !== perSeq) return;
+        if (r.ok && r.data && Array.isArray(r.data.items)) {
+          perItems = r.data.items; perHoy = r.data.hoy || '';
+          try { localStorage.setItem(CLAVE_CACHE_PER, JSON.stringify({ items: perItems, hoy: perHoy })); } catch (e) {}
+          if (vistaActivaId() === 'view-periodicos') pintarPeriodicos();
+        } else if (!perItems) {
+          const l = document.getElementById('per-loader');
+          document.getElementById('per-contenido').style.display = 'none'; l.style.display = 'block';
+          l.innerHTML = 'No se pudo cargar.<br><span style="font-size:12px;color:#FF3B30;display:block;margin:8px 10px;">' + esc(r.ok ? 'Respuesta inesperada.' : r.error) +
+            '</span><a href="#" onclick="event.preventDefault(); irAPeriodicos();" style="color: var(--accent); font-weight: 600;">Reintentar</a>';
+        }
+      });
+    }
+
+    function textoDiasPer(dias) {
+      const t = dias.map(function (d) { return d === 31 ? 'fin de mes' : String(d); });
+      if (t.length <= 1) return 'el ' + (t[0] || '');
+      return 'el ' + t.slice(0, -1).join(', ') + ' y ' + t[t.length - 1];
+    }
+
+    function ymdADate(ymd) { const p = String(ymd).split('-'); return new Date(Number(p[0]), Number(p[1]) - 1, Number(p[2])); }
+    function diasEntre(a, b) { return Math.round((ymdADate(b) - ymdADate(a)) / 86400000); }
+
+    function etiquetaProximoPer(it) {
+      if (!it.activo) return { t: 'Pausado', c: 'est-pend' };
+      const n = diasEntre(perHoy, it.proximo);
+      if (n <= 0) return { t: 'Hoy 7 am', c: 'est-warn' };
+      if (n === 1) return { t: 'Mañana', c: 'est-warn' };
+      if (n <= 7) return { t: 'En ' + n + ' días', c: 'est-pend' };
+      return { t: 'En ' + n + ' días', c: 'est-pend' };
+    }
+
+    function pintarPeriodicos() {
+      const cont = document.getElementById('per-contenido');
+      document.getElementById('per-loader').style.display = 'none';
+      cont.style.display = 'block';
+      if (!perItems.length) {
+        cont.innerHTML = '<div class="bal-card" style="text-align:center"><div style="font-size:40px">🔁</div><div style="font-size:17px;font-weight:700;margin:6px 0">Gastos que se repiten</div>' +
+          '<div class="bal-nota" style="margin-bottom:14px">Agrega sueldos, alquileres y otros pagos fijos. Se crearán solos el día que toque y te llegará una notificación para elegir con qué cuenta se pagó.</div>' +
+          '<button type="button" class="pres-add" style="font-size:15px;padding:10px 20px" onclick="abrirModalPer(null)">+ Agregar el primero</button></div>';
+        perLista = [];
+        return;
+      }
+      const orden = perItems.map(function (it, i) { return { it: it, i: i }; }).sort(function (a, b) {
+        if (a.it.activo !== b.it.activo) return a.it.activo ? -1 : 1;
+        return String(a.it.proximo).localeCompare(String(b.it.proximo)) || a.it.descripcion.localeCompare(b.it.descripcion);
+      });
+      perLista = orden.map(function (x) { return x.it; });
+      const activos = perItems.filter(function (it) { return it.activo; });
+      const porMes = activos.reduce(function (a, it) { return a + it.monto * it.dias.length; }, 0);
+      let prox = '', proxMonto = 0, proxN = 0;
+      activos.forEach(function (it) { if (!prox || it.proximo < prox) prox = it.proximo; });
+      activos.forEach(function (it) { if (it.proximo === prox) { proxMonto += it.monto; proxN++; } });
+      const pd = prox ? ymdADate(prox) : null;
+
+      let h = '<div class="pres-hero"><div class="pres-hero-txt">' +
+        '<div class="lin"><span>Por mes (aprox.)</span><b>' + fm(porMes) + '</b></div>' +
+        '<div class="lin"><span>Gastos activos</span><b>' + activos.length + '</b></div>' +
+        (pd ? '<div class="lin"><span>Próximo: ' + pd.getDate() + ' ' + MES_AB[pd.getMonth()] + ' · ' + proxN + (proxN === 1 ? ' gasto' : ' gastos') + '</span><b>' + fm(proxMonto) + '</b></div>' : '') +
+        '</div></div>';
+      h += '<div class="pres-sec"><span>Se crean solos</span><button type="button" class="pres-add" onclick="abrirModalPer(null)">+ Agregar</button></div>';
+      orden.forEach(function (x, k) {
+        const it = x.it, e = etiquetaProximoPer(it), d = ymdADate(it.proximo);
+        h += '<div class="pres-card" style="' + (it.activo ? '' : 'opacity:0.6;') + '" onclick="abrirModalPer(' + k + ')"><div class="pres-fila">' +
+          '<div class="pres-fecha"><b>' + d.getDate() + '</b><small>' + MES_AB[d.getMonth()] + '</small></div>' +
+          '<div class="pres-info"><div class="n">' + esc(it.descripcion) + '</div><div class="s">📍 ' + esc(it.sede) + ' · ' + esc(textoDiasPer(it.dias)) + '</div></div>' +
+          '<div style="text-align:right;display:flex;flex-direction:column;gap:6px;align-items:flex-end"><b style="font-size:16px;white-space:nowrap">' + fm(it.monto) + '</b>' +
+          '<span class="pres-estado ' + e.c + '">' + e.t + '</span></div></div></div>';
+      });
+      h += '<div class="bal-card"><div class="bal-nota">Cada día a las 7 am se crean los gastos que toquen, de Caja y <b>sin método de pago</b>. Te llega una notificación y, en Ver Gastos, eliges con qué cuenta se pagó con el botón rojo "Método de pago". Si un mes es corto, el "fin de mes" cae el último día.</div></div>';
+      cont.innerHTML = h;
+    }
+
+    function abrirModalPer(k) {
+      const it = (k === null || k === undefined) ? null : perLista[k];
+      perEditId = it ? it.id : null;
+      perIdNuevo = uuid(); perGuardando = false;
+      document.getElementById('per-modal-titulo').textContent = it ? 'Editar periódico' : 'Nuevo periódico';
+      document.getElementById('pe-desc').value = it ? it.descripcion : '';
+      document.getElementById('pe-monto').value = it ? it.monto : '';
+      document.getElementById('pe-sede').value = it ? it.sede : 'Miraflores';
+      document.getElementById('pe-dias').value = it ? it.dias.join(', ') : '';
+      document.getElementById('pe-activo').checked = it ? !!it.activo : true;
+      document.getElementById('pe-activo-wrap').style.display = it ? 'block' : 'none';
+      document.getElementById('pe-eliminar').style.display = it ? 'block' : 'none';
+      const modal = document.getElementById('modal-periodico');
+      modal.style.display = 'flex';
+      setTimeout(() => modal.classList.add('active'), 10);
+    }
+
+    function cerrarModalPer(e) {
+      if (e && e.target !== document.getElementById('modal-periodico')) return;
+      const modal = document.getElementById('modal-periodico');
+      modal.classList.remove('active');
+      setTimeout(() => modal.style.display = 'none', 300);
+    }
+
+    function perChip(txt) { document.getElementById('pe-dias').value = txt; }
+
+    function diasDeTexto(txt) {
+      const vistos = {}, lista = [];
+      String(txt || '').split(/[^0-9]+/).forEach(function (t) { const n = parseInt(t, 10); if (n >= 1 && n <= 31 && !vistos[n]) { vistos[n] = true; lista.push(n); } });
+      return lista.sort(function (a, b) { return a - b; });
+    }
+
+    function guardarPer() {
+      if (perGuardando) return;
+      const desc = document.getElementById('pe-desc').value.trim();
+      const monto = parseFloat(document.getElementById('pe-monto').value);
+      const dias = diasDeTexto(document.getElementById('pe-dias').value);
+      if (!desc || !isFinite(monto) || monto <= 0 || !dias.length) { alert('Completa la descripción, un monto válido y al menos un día del mes (1 a 31).'); return; }
+      perGuardando = true;
+      enviarAPI('guardarPeriodico', {
+        id: perEditId || '', idempotencyId: perIdNuevo, descripcion: desc, monto: Math.round(monto * 100) / 100,
+        sede: document.getElementById('pe-sede').value, dias: dias.join(', '),
+        activo: perEditId ? document.getElementById('pe-activo').checked : true
+      }, 30000).then(function (r) {
+        perGuardando = false;
+        if (r.ok) { cerrarModalPer(); cargarPeriodicos(); return; }
+        alert('No se pudo guardar.\n\nMotivo: ' + r.error + (r.definitivo ? '' : '\n\nRevisa tu conexión y vuelve a tocar Guardar.'));
+      });
+    }
+
+    function eliminarPer() {
+      if (!perEditId || perGuardando) return;
+      if (!confirm('¿Eliminar este gasto periódico?\n\nLos gastos ya creados no se borran; solo dejará de crearse.')) return;
+      perGuardando = true;
+      enviarAPI('eliminarPeriodico', { id: perEditId }, 30000).then(function (r) {
+        perGuardando = false;
+        if (r.ok) { cerrarModalPer(); cargarPeriodicos(); return; }
         alert('No se pudo eliminar.\n\nMotivo: ' + r.error);
       });
     }
